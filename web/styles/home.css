@@ -1,0 +1,282 @@
+.head {
+  margin: 36px 0 23px;
+}
+.grades {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  background: #eaf0ec;
+  border-radius: 16px;
+  gap: 3px;
+}
+.grades button {
+  padding: 8px 16px;
+  color: #5c7373;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.grades .selected {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 2px 6px #3152471a;
+}
+.grades button:hover {
+  color: var(--green);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  isolation: isolate;
+  background: #def5fa;
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.heroText {
+  padding: 36px 4.4%;
+  width: 56%;
+}
+.hero h2 {
+  font-size: clamp(30px, 3.5vw, 42px);
+  margin: 10px 0 3px;
+  letter-spacing: 0.035em;
+  font-weight: 900;
+}
+.hero p {
+  margin: 0 0 25px;
+  color: #3e636b;
+  font-weight: 600;
+  font-size: 17px;
+}
+.hero .primary {
+  min-width: 196px;
+  border-radius: 19px;
+}
+.subhead {
+  margin: 32px 0 16px;
+}
+.subhead h2 svg {
+  color: var(--green);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.tile {
+  padding: 22px 18px;
+  justify-content: flex-start;
+  gap: 16px;
+  text-align: left;
+  min-height: 148px;
+  border-radius: 23px;
+}
+.tile:hover,
+.gradeRow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px #294a4110;
+  border-color: #afdbce;
+}
+.tileArt {
+  border-radius: 23px;
+  width: 30%;
+  max-width: 98px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+}
+.tileArt svg {
+  width: 76%;
+  transform: rotate(-6deg);
+}
+.tone0 {
+  background: #ffede0;
+}
+.tone1 {
+  background: #e2f5ff;
+}
+.tone2 {
+  background: #fff4d8;
+}
+.tileCopy {
+  display: grid;
+  gap: 5px;
+}
+.tileCopy small {
+  font-size: 13px;
+  color: #c95729;
+}
+.tone1 + .tileCopy small {
+  color: #2174b2;
+}
+.tone2 + .tileCopy small {
+  color: #99660d;
+}
+.tile b {
+  font-size: clamp(15px, 1.55vw, 18px);
+  letter-spacing: 0.025em;
+}
+.meta {
+  gap: 5px;
+  font-weight: 500;
+  color: #637b7b;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.tile > svg,
+.gradeRow > svg {
+  margin-left: auto;
+  color: #789190;
+}
+.library {
+  display: grid;
+  gap: 12px;
+}
+.gradeRow {
+  justify-content: start;
+}
+.gradeRow b {
+  color: var(--green);
+  min-width: 54px;
+}
+@media (max-width: 1030px) {
+  .tile {
+    padding: 15px 10px;
+    gap: 10px;
+  }
+  .tileArt {
+    width: 27%;
+    border-radius: 16px;
+  }
+  .cards {
+    gap: 12px;
+  }
+  .heroText {
+    width: 52%;
+    padding: 26px 4%;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .hero {
+    min-height: 270px;
+  }
+  .hero:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #def5fa 20%, transparent 68%);
+  }
+  .grades button {
+    padding: 7px 12px;
+  }
+}
+@media (max-width: 880px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .tile {
+    padding: 16px 18px;
+    min-height: 110px;
+    gap: 20px;
+  }
+  .tileArt {
+    width: 80px;
+  }
+  .tile b {
+    font-size: 18px;
+  }
+  .hero {
+    min-height: 245px;
+  }
+  .heroText {
+    width: 55%;
+  }
+  .hero .primary {
+    font-size: 18px;
+    padding: 11px 23px;
+    min-width: 160px;
+  }
+  .landscape {
+    width: 95%;
+    left: auto;
+  }
+}
+@media (max-width: 700px) {
+  .head {
+    margin: 22px 0 16px;
+  }
+  .grades {
+    width: 100%;
+  }
+  .grades button {
+    flex: 1;
+    padding: 8px 0;
+  }
+  .hero {
+    align-items: start;
+    min-height: 0;
+    background: linear-gradient(#ddf6ff, #c7f2ff);
+    border-radius: 24px;
+    padding-bottom: 36vw;
+  }
+  .landscape {
+    width: 145%;
+    height: auto;
+    aspect-ratio: 1100/310;
+    top: auto;
+    bottom: 0;
+  }
+  .hero:after {
+    background: linear-gradient(#def6ff 0%, #d5f4ff 47%, transparent 78%);
+  }
+  .heroText {
+    width: 100%;
+    padding: 22px 20px 0;
+  }
+  .hero h2 {
+    font-size: clamp(23px, 6.8vw, 32px);
+    margin: 8px 0;
+  }
+  .hero p {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .subhead {
+    margin: 20px 0 10px;
+  }
+  .subhead h2 {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .subhead .link {
+    font-size: 13px;
+  }
+  .tile {
+    gap: 14px;
+  }
+  .tileArt {
+    width: 72px;
+  }
+  .gradeRow {
+    padding: 16px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero:after {
+    background: linear-gradient(#def6ff 0%, #d5f4ff calc(100% - 36vw), transparent calc(100% - 24vw));
+  }
+}

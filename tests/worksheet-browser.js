@@ -1,0 +1,102 @@
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+import { fixture } from './fixture.js'
+const { chromium } = createRequire(import.meta.url)('playwright')
+const server = await fixture()
+let browser
+try {
+  browser = await chromium.launch({ channel: 'msedge', headless: true })
+  const p = await browser.newPage({ viewport: { width: 375, height: 850 } })
+  p.setDefaultTimeout(5000)
+  const errors = []
+  p.on('pageerror', (e) => errors.push(String(e)))
+  p.on('console', (e) => {
+    if (e.type() === 'error') console.error(e.text())
+  })
+  const idle = () => p.waitForFunction(() => !document.body.hasAttribute('aria-busy'))
+  async function tap(key) {
+    await p
+      .locator('[data-do="' + key + '"]')
+      .first()
+      .click()
+    await idle()
+  }
+  await p.goto(server.url)
+  await tap('choose')
+  await tap('enrol:6')
+  await tap('account')
+  await p.locator('dialog [data-do=parent]').click()
+  await p.locator('[name=pin]').fill('123456')
+  await p.locator('dialog [type=submit]').click()
+  await tap('connections')
+  assert.equal(await p.locator('dialog .gpt').count(), 1)
+  const selector = p.locator('select[name=kind]')
+  await selector.selectOption('ollama')
+  assert.ok(await p.locator('input[name=secret]').isHidden())
+  await selector.selectOption('claude')
+  await p.locator('input[name=model]').fill('example')
+  await p.locator('input[name=secret]').fill('example-unit-token')
+  await p.locator('dialog button.deep').click()
+  await idle()
+  assert.match(await p.locator('.providerCard').innerText(), /Claude/)
+  await tap('connections')
+  assert.equal(await p.locator('input[name=secret]').inputValue(), '')
+  await tap('unlinkAI')
+  await tap('unlinkNow')
+  await tap('camera:on')
+  await tap('consentAI:on')
+  await tap('child')
+  await tap('notebook')
+  await tap('wholePage')
+  const sample = await p.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 600
+    canvas.height = 900
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, 600, 900)
+    ctx.fillStyle = 'black'
+    ctx.font = '22px sans-serif'
+    ctx.fillText('1. 12÷3+2=7', 30, 40)
+    ctx.fillText('2. 720m / (50+70) = 6', 30, 150)
+    ctx.fillText('3. ? ', 30, 280)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await p
+    .locator('#wholePage')
+    .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(sample, 'base64') })
+  await tap('scanSheet')
+  assert.equal(await p.locator('fieldset').count(), 3)
+  for (const box of await p.locator('form input[name=keep],form input[type=checkbox][required]').all())
+    await box.check()
+  await p.locator('dialog [type=submit]').click()
+  await idle()
+  await p.waitForSelector('.sheet .mismatch')
+  await p.locator('[data-do^="tool:"]').click()
+  await p.locator('dialog .lab input').press('End')
+  assert.match(await p.locator('dialog .frame').innerText(), /残り 0 m/)
+  await tap('close')
+  await p.locator('.sheet').filter({ hasText: '720m' }).locator('.tutorLink').click()
+  await tap('ask:picture')
+  await p.locator('.reply .lab input').press('End')
+  await p.locator('.tutor input[name=text]').fill('どうして足すの？')
+  await p.locator('[value=ai]').click()
+  await idle()
+  assert.match(await p.locator('.reply').last().textContent(), /縮まる距離/)
+  await tap('close')
+  await p.locator('[data-do^="variant:"]').click()
+  await p.locator('dialog [name=value]').fill('6')
+  await p.locator('dialog [type=submit]').click()
+  await idle()
+  await tap('records')
+  assert.match(await p.locator('.insight').innerText(), /ドリル\s*1問/)
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await p.goto(server.url + '/auth/callback?error=access_denied&state=invalid')
+  await p.waitForSelector('dialog[open]')
+  assert.equal(new URL(p.url()).search, '')
+  assert.deepEqual(errors, [])
+  console.log('Worksheet browser passed')
+} finally {
+  await browser?.close()
+  server.close()
+}

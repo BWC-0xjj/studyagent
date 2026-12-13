@@ -1,0 +1,284 @@
+.tutorLink {
+  background: #dcf5ee;
+  color: #05654f;
+  border: 1px solid #a3dfcc;
+  padding: 11px 17px;
+  border-radius: 18px;
+  margin: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: bold;
+}
+dialog:has(.tutor) {
+  width: min(94vw, 590px);
+}
+.tutor,
+.reading {
+  overflow-wrap: anywhere;
+}
+.context {
+  padding: 10px 14px;
+  background: #f3f6f4;
+  border-radius: 14px;
+  font-size: 14px;
+  max-height: 15dvh;
+  overflow: auto;
+}
+.thread {
+  max-height: 34dvh;
+  overflow: auto;
+  padding: 10px 3px;
+  overscroll-behavior: contain;
+}
+.mine,
+.reply {
+  width: fit-content;
+  max-width: 94%;
+  padding: 11px 14px;
+  margin: 6px 0;
+  border-radius: 17px 17px 17px 3px;
+  white-space: pre-line;
+  line-height: 1.6;
+  background: var(--pale);
+}
+.mine {
+  margin-left: auto;
+  color: white;
+  background: var(--green);
+  border-radius: 17px 17px 3px 17px;
+}
+.reply strong {
+  display: block;
+}
+.reply .diagram {
+  white-space: normal;
+  max-width: 100%;
+  overflow: auto;
+  background: white;
+  border-radius: 12px;
+  padding: 8px;
+}
+.chips,
+.tutor form,
+.parts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chips button {
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.chips button:first-child {
+  background: #ffebd7;
+  color: #954409;
+}
+.tutor form {
+  flex-wrap: nowrap;
+  margin: 12px 0 5px;
+  align-items: center;
+}
+.tutor input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+.tutor small,
+.reading small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.parts,
+.tree {
+  margin-top: 9px;
+  text-align: center;
+}
+.parts b,
+.tree span,
+.tree b {
+  flex: 1 1 auto;
+  padding: 5px;
+  background: #fff;
+  border-radius: 6px;
+}
+.parts b:nth-child(even),
+.tree b {
+  background: #ffd488;
+}
+.reading img {
+  max-height: 22dvh;
+  object-fit: contain;
+}
+.reading .confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reading input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+@media (max-width: 550px) {
+  dialog:has(.tutor) {
+    padding: 14px;
+  }
+  .thread {
+    max-height: 30dvh;
+  }
+  .chips {
+    max-height: 17dvh;
+    overflow: auto;
+  }
+  .reply,
+  .mine {
+    font-size: 14px;
+  }
+  .tutor form button {
+    padding: 10px;
+  }
+}
+
+.ai {
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: #eff8f6;
+  overflow-wrap: anywhere;
+}
+.ai img,
+.ai canvas {
+  max-width: 100%;
+  height: auto;
+}
+.ai textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 5em;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  font: inherit;
+}
+.ai fieldset {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  margin: 14px 0;
+}
+.ai button {
+  margin-top: 12px;
+}
+.ai input[type='file'] {
+  max-width: 100%;
+}
+.sheet .mismatch {
+  color: #ae4912;
+  font-weight: bold;
+}
+.tutor form:has([value='ai']) {
+  flex-wrap: wrap;
+}
+.tutor form:has([value='ai']) input {
+  flex-basis: 100%;
+}
+.tutor form:has([value='ai']) button {
+  flex: 1;
+}
+
+.insight {
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.insight h2 {
+  margin: 12px 0;
+}
+.insightStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.insightStats > * {
+  background: #edf7f5;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+}
+.insight .skill {
+  margin: 15px 0;
+}
+.skill progress {
+  accent-color: var(--green);
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 6px 0;
+}
+.insight small {
+  color: var(--muted);
+}
+.insight button {
+  display: block;
+  margin-top: 14px;
+}
+
+.providerCard,
+.connection section {
+  padding: 18px;
+  background: #f0f8f6;
+  border: 1px solid #d9ebe5;
+  border-radius: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.providerCard h3 {
+  margin: 6px 0;
+}
+.connection small,
+.providerCard small {
+  line-height: 1.6;
+  color: #536766;
+}
+.gpt {
+  display: block;
+  background: #162424;
+  color: white;
+  border-radius: 30px;
+  padding: 14px 20px;
+  width: 100%;
+  margin: 12px 0;
+  font-size: 16px;
+}
+.connection .flex,
+.providerCard button {
+  margin-top: 12px;
+}
+.connection label[hidden] {
+  display: none;
+}
+.connection button,
+.connection select {
+  max-width: 100%;
+}
+
+a.gpt {
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.welcome .stack .gpt {
+  margin: 0;
+}
+
+.connection label[hidden] {
+  display: none !important;
+}
+.connection [value='catalog'] {
+  margin: 10px 0;
+  font-size: 14px;
+}

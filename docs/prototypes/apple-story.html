@@ -1,0 +1,75 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>りんごを わけよう</title><style>body{margin:0;padding:clamp(6px,3vw,36px);background:light-dark(#eef3eb,#101e23);color-scheme:light dark}</style><body><section id="apple-story" lang="ja">
+<style>
+#apple-story{color-scheme:light dark;--ink:light-dark(#233f41,#f0f6ee);--main:light-dark(#066954,#82dcc4);--paper:light-dark(#fffdf6,#172b30);--line:light-dark(#ccdcd2,#476762);font:600 16px/1.65 "Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--paper);border-radius:24px;padding:clamp(10px,3%,24px);text-align:center;max-width:710px;margin:auto;container-type:inline-size}
+#apple-story *{box-sizing:border-box}
+#apple-story header,#apple-story .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+#apple-story header{justify-content:space-between;color:var(--main);font-size:14px}
+#apple-story h2{font:inherit;font-size:clamp(17px,3.5cqw,23px);font-weight:700;margin:12px auto 18px;text-wrap:balance}
+#apple-story button{font:inherit;border:1.5px solid var(--line);color:var(--ink);background:var(--paper);border-radius:16px;min-height:46px;padding:6px 15px;touch-action:manipulation;cursor:pointer}
+#apple-story button:hover{border-color:var(--main)}
+#apple-story button:active{transform:translateY(2px)}
+#apple-story header button{border:0;font-size:14px;padding:0 5px;color:var(--main)}
+#apple-story .primary{background:var(--main);color:var(--paper);border-color:var(--main)}
+#apple-story .scene{border-radius:22px;position:relative;height:clamp(180px,34cqw,230px);background:light-dark(#e0f1de,#243e39);overflow:hidden}
+#apple-story .tray{position:absolute;top:27%;bottom:7%;width:48%;left:1%;border-radius:18px;background:light-dark(#fff7dd,#56452e);box-shadow:0 4px 0 light-dark(#e5c898,#735f48);border:3px solid light-dark(#ffe5b1,#79674e)}
+#apple-story .tray.other{left:51%;background:light-dark(#fff0e8,#543d3a);border-color:light-dark(#ffd6be,#82594a)}
+#apple-story .name{position:absolute;top:5%;width:50%}
+#apple-story .fruit{position:absolute;width:12%;height:31%;display:grid;place-items:center}
+#apple-story .fruit i{display:block;position:relative;width:min(9.2cqw,49px);aspect-ratio:1.1;border-radius:48% 48% 47% 47% / 40% 40% 64% 64%;background:radial-gradient(ellipse at 28% 26%,#ffd5bb 0 7%,transparent 9%),linear-gradient(135deg,#ff8153,#ec4135 56%,#ba2334);box-shadow:inset 0 -3px 0 #a526292b,0 3px 0 #78472622}
+#apple-story .fruit i:before,#apple-story .fruit i:after{position:absolute;content:"";top:-17%;left:46%;height:26%;width:8%;background:#72412e;transform:rotate(-10deg);border-radius:2px}
+#apple-story .fruit i:after{left:51%;top:-20%;width:33%;height:24%;background:#36864b;border-radius:100% 0;transform:rotate(5deg)}
+#apple-story .ask{margin:18px 0 12px;color:var(--main);font-size:clamp(16px,3.5cqw,21px)}
+#apple-story .note{margin:10px 0 0;font-size:15px}
+#apple-story .dots i{background:#e35540;border-radius:100%;box-shadow:none;aspect-ratio:1;width:min(6cqw,28px)}
+#apple-story .dots i:before,#apple-story .dots i:after{display:none}
+#apple-story .dots .sent i{background:transparent;border:2px dashed var(--main)}
+</style>
+<header><span>さんすう　/　<span class="step"></span></span><button class="restart">はじめから</button></header>
+<h2 class="story"></h2>
+<div class="scene" role="img">
+<div class="tray"></div><div class="tray other"></div>
+<div class="name" style="left:0">わたし</div><div class="name" style="left:50%">ともだち</div>
+</div>
+<div aria-live="polite"><div class="ask"></div><div class="actions"></div><div class="note"></div></div>
+<script>
+(()=>{
+const root=document.getElementById('apple-story'), find=x=>root.querySelector('.'+x), scene=find('scene'), fruits=[];
+const story='りんごが 8こ あります。ともだちに 3こ あげます。';
+for(let i=0;i<8;i++){const f=document.createElement('span');f.className='fruit';f.innerHTML='<i></i>';scene.append(f);fruits.push(f)}
+let step=0,n=0,note='';
+function draw(){
+ find('step').textContent=['よそう','うごかす','しきを えらぶ','かぞえる','まとめ','ちょうせん','おしまい'][step];
+ find('story').textContent=step<5?story:'シールが 6まい あります。2まい あげました。';
+ scene.hidden=step>=5;scene.classList.toggle('dots',step>=2);
+ scene.setAttribute('aria-label','わたしの ほうに '+(8-n)+'こ、ともだちの ほうに '+n+'こ');
+ fruits.forEach((f,i)=>{
+ const sent=i>=8-n,j=sent?7-i:i,old=f.getBoundingClientRect();
+ f.classList.toggle('sent',sent);f.style.left=((sent?51:1)+12*(j%4))+'%';f.style.top=(29+31*Math.floor(j/4))+'%';
+ const now=f.getBoundingClientRect(),dx=old.x-now.x,dy=old.y-now.y;
+ if(step===1 && dx && !matchMedia('(prefers-reduced-motion: reduce)').matches) f.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate('+dx/2+'px,-35px)'},{transform:'translate(0,0)'}],{duration:420,easing:'ease-out'});
+ });
+ find('ask').textContent=['わたしの りんごは、どう なる？','3こ わたして みよう。いま '+n+'こ わたしたよ。','あげた 3こは、みぎへ。どの しきに なる？','8 − 3 ＝ ？　のこったのは なんこ？','8 − 3 ＝ 5　のこりは 5こ！','こんどは え なしで。のこりは なんまい？','6 − 2 ＝ 4　のこりは 4まい！'][step];
+ const actions=find('actions');actions.replaceChildren();
+ function button(label,fn,main=false){const b=document.createElement('button');b.textContent=label;if(main)b.className='primary';b.onclick=fn;actions.append(b)}
+ function go(k,msg=''){step=k;note=msg;draw()}
+ function answers(items,correct,hint){items.forEach(x=>button(x,()=>go(x===correct?step+1:step,x===correct?'':hint)))}
+ if(step===0){button('ふえる',()=>go(1,'ほんとうかな？ わたしの ほうを よく みよう。'));button('へる',()=>go(1,'うごかして たしかめよう。'))}
+ if(step===1){
+ if(n)button('1こ もどす',()=>{n--;go(1)});
+ if(n<8)button('1こ あげる',()=>{n++;go(1)},n<3);
+ if(n===3)button('まるで みる',()=>go(2),true);
+ if(n>3)note='3こより おおいね。すこし もどそう。'
+ }
+ if(step===2)answers(['8 ＋ 3','8 − 3'],'8 − 3','「＋」は ふえる とき。わたしの ほうは へったね。');
+ if(step===3)answers(['4こ','5こ','6こ'],'5こ','ひだりの あかい まるだけ かぞえよう。');
+ if(step===4){button('もういちど',reset);button('え なしで やってみる',()=>go(5),true)}
+ if(step===5)answers(['4まい','6まい','8まい'],'4まい','2まい あげたら、6まいより すくなく なるよ。');
+ if(step===6)button('もういちど',reset,true);
+ find('note').textContent=note;
+ }
+ function reset(){n=0;go(0)}
+ find('restart').onclick=reset;draw()
+})();
+</script>
+</section>
+</body></html>

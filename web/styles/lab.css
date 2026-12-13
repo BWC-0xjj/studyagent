@@ -1,0 +1,101 @@
+.lab {
+  background: linear-gradient(160deg, #f0fbf6, #e8f5fa);
+  padding: clamp(10px, 2vw, 20px);
+  border-radius: 22px;
+  text-align: center;
+  min-width: 0;
+}
+.frame svg {
+  width: 100%;
+  max-width: 490px;
+  display: block;
+  margin: auto;
+  overflow: hidden;
+}
+.frame {
+  min-height: 130px;
+  display: grid;
+  align-content: center;
+  gap: 9px;
+}
+.labControls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px;
+  background: white;
+  border-radius: 16px;
+  margin-top: 8px;
+}
+.labControls .play {
+  padding: 9px 14px;
+  white-space: nowrap;
+}
+.labControls label {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+.labControls input {
+  display: block;
+  accent-color: var(--green);
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+}
+.labControls output {
+  float: right;
+  color: var(--green);
+}
+.transform {
+  font-size: clamp(16px, 3vw, 23px);
+  font-weight: bold;
+  line-height: 1.8;
+}
+.transform mark {
+  background: #ffdf97;
+  color: #653407;
+  padding: 4px;
+  border-radius: 8px;
+}
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.route.current {
+  background: #096f5d;
+  color: white;
+}
+.reply:has(.lab) {
+  width: 100%;
+}
+.reply .labControls {
+  gap: 6px;
+  padding: 5px;
+}
+.reply .labControls label {
+  font-size: 12px;
+  min-width: 0;
+}
+.reply .labControls .play {
+  padding: 7px;
+}
+.reply:has(.lab) {
+  max-width: 100%;
+  padding: 8px;
+}
+.reply .lab {
+  padding: 5px;
+}
+.thread:has(.lab) {
+  max-height: 39dvh;
+}

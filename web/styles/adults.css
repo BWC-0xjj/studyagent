@@ -1,0 +1,140 @@
+dialog {
+  width: min(480px, 94%);
+  border: none;
+  border-radius: 24px;
+  padding: 24px;
+  color: var(--ink);
+  box-shadow: 0 20px 80px #203e5030;
+}
+dialog::backdrop {
+  background: #183e4659;
+  backdrop-filter: blur(4px);
+}
+dialog p,
+.panel p {
+  color: #536766;
+}
+dialog .row {
+  margin-bottom: 18px;
+}
+dialog small {
+  display: block;
+  margin-top: 14px;
+}
+.error {
+  color: #a33818;
+  margin: 10px 0 0;
+}
+form,
+dialog #crop:not([hidden]) {
+  display: grid;
+  gap: 15px;
+  margin-top: 18px;
+}
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+input:not([type='checkbox']):not([type='range']),
+select {
+  display: block;
+  width: 100%;
+  border: 1px solid #bfd3cf;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 6px 0;
+  background: #fcfefd;
+}
+input[type='checkbox'] {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 18px 0;
+}
+.metrics,
+.adultGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.metrics strong {
+  display: block;
+  font-size: 30px;
+  color: var(--green);
+}
+.adultGrid {
+  grid-template-columns: 1.35fr 1fr;
+  margin: 18px 0;
+}
+.adultGrid > *,
+.adultGrid .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adultGrid .link {
+  display: flex;
+}
+details {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+summary small {
+  display: block;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.evidence {
+  background: #f5f9f8;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+.topics {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  max-height: 190px;
+  overflow: auto;
+  background: #f6faf7;
+  border-radius: 12px;
+}
+.sectionLabel {
+  margin-top: 18px;
+  color: var(--green);
+}
+canvas,
+details img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+@media (max-width: 760px) {
+  .adultGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .metrics {
+    gap: 7px;
+  }
+  .metrics .panel {
+    font-size: 13px;
+    padding: 13px;
+    border-radius: 16px;
+    margin: 0;
+  }
+  .pupil .tag {
+    width: auto;
+  }
+}

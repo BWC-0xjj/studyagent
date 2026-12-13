@@ -1,0 +1,234 @@
+.welcome {
+  padding-top: 5vh;
+}
+.welcomeCard {
+  margin: 30px auto 0;
+  border: 1px solid var(--border);
+  border-radius: 32px;
+  background: white;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.welcomeArt {
+  position: relative;
+  background: #c9edff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.welcomeArt .landscape {
+  width: 100%;
+  height: 100%;
+  left: 0;
+}
+.welcomeArt svg.landscape {
+  object-fit: cover;
+}
+.intro {
+  padding: clamp(28px, 4vw, 64px);
+}
+.intro h1 {
+  margin-top: 12px;
+  font-size: clamp(26px, 3vw, 38px);
+}
+.intro p {
+  color: var(--muted);
+  margin: 14px 0 28px;
+}
+.intro small {
+  font-size: 15px;
+  color: var(--green);
+  font-weight: 800;
+}
+.intro .primary {
+  margin-bottom: 8px;
+}
+.gradeChoices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.gradeChoice {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #ecf9f2;
+  color: var(--green);
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 16px;
+}
+.gradeChoice b {
+  font-size: 28px;
+}
+.gradeChoice:hover {
+  border-color: var(--green);
+}
+.trails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+.trails button {
+  border: 1px solid #c5ded4;
+  border-radius: 18px;
+  padding: 17px;
+  text-align: left;
+  justify-content: start;
+  color: #16684f;
+  background: #e5f7ef;
+}
+.trails button:last-child {
+  background: #fff4dd;
+  color: #844a16;
+  border-color: #f3dbb2;
+}
+.trails button svg:last-child {
+  margin-left: auto;
+}
+.trails button span {
+  display: grid;
+  gap: 2px;
+}
+.trails button small {
+  font-weight: 500;
+  color: inherit;
+}
+.trails button:hover {
+  filter: brightness(0.97);
+}
+nav button {
+  white-space: nowrap;
+}
+.sheet img {
+  display: block;
+  max-height: 290px;
+  object-fit: contain;
+  width: 100%;
+  background: #f4f7f6;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.sheet summary {
+  overflow-wrap: anywhere;
+}
+.sheet .tag {
+  margin-bottom: 12px;
+}
+.mixrow {
+  display: flex;
+  gap: 4px;
+  margin: 12px auto;
+}
+.mixrow span {
+  flex: 1;
+  height: 40px;
+  border-radius: 8px;
+  background: #81cff5;
+}
+.mixrow .juice {
+  background: #faad39;
+}
+.mixrow .extra {
+  background: #18ac8c;
+}
+.mixrow .blank {
+  background: transparent;
+  border: 1px dashed #abc4ce;
+}
+.lesson .numeric {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.numeric input[type='text'] {
+  width: min(200px, 100%);
+  font-size: 20px;
+  text-align: center;
+}
+@media (max-width: 850px) {
+  .welcome {
+    padding-top: 20px;
+  }
+  .welcomeCard {
+    grid-template-columns: 1fr;
+    margin: 16px 0;
+  }
+  .welcomeArt {
+    height: min(29vh, 240px);
+  }
+  .welcomeArt .landscape {
+    width: 100%;
+  }
+  .intro {
+    padding: 22px;
+  }
+  .intro h1 {
+    font-size: 25px;
+  }
+  .intro p {
+    margin: 10px 0 18px;
+  }
+  .trails {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .trails button {
+    padding: 13px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .welcomeArt {
+    height: 46vw;
+  }
+  .trails button small {
+    font-size: 12px;
+  }
+  .profile {
+    gap: 6px;
+  }
+  .bar:has(.profile .soft) {
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sheet h3 {
+  overflow-wrap: anywhere;
+}
+.sheet.panel {
+  padding: 18px;
+}
+.sheet img {
+  max-height: 360px;
+}
+
+.welcome > .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 850px) {
+  .welcomeArt {
+    height: 260px;
+  }
+}
+@media (max-width: 480px) {
+  .welcomeArt {
+    height: 60vw;
+  }
+}

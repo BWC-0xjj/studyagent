@@ -1,0 +1,9 @@
+/data/*
+!/data/README.md
+/node_modules/
+*.log
+.env
+.DS_Store
+
+/main_system_import_*_past_junior_exam.sql
+/main_system_import_*_past_junior_exam.zip
