@@ -7,11 +7,22 @@ const fs = require('node:fs'),
   path = require('node:path'),
   http = require('node:http')
 const port = Number(process.env.PORT || 4173)
+const publicOrigin = process.env.STUDY_FAMILY_ORIGIN
+if (
+  publicOrigin &&
+  (!publicOrigin.startsWith('https://') || new URL(publicOrigin).origin !== publicOrigin)
+)
+  throw Error('STUDY_FAMILY_ORIGIN must be an HTTPS origin without path')
 const mime = {}
 for (const name of [
   'index.html',
   'app.js',
+  'pages/family.js',
   'learning/tutor.js',
+  'learning/classroom.js',
+  'learning/coach.js',
+  'styles/coach.css',
+  'styles/classroom.css',
   'learning/lab.js',
   'styles/lab.css',
   'styles/tutor.css',
@@ -33,7 +44,9 @@ for (const name of [
   'styles/learning.css',
   'styles/adults.css',
 ]) {
-  mime['/' + name] = { html: 'text/html', js: 'text/javascript', css: 'text/css' }[name.split('.').pop()]
+  mime['/' + name] = { html: 'text/html', js: 'text/javascript', css: 'text/css' }[
+    name.split('.').pop()
+  ]
 }
 mime['/curriculum/entrance.js'] = 'text/javascript'
 mime['/curriculum/lessons.js'] = 'text/javascript'
@@ -51,18 +64,21 @@ const server = http
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; media-src 'self' data:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     )
     try {
       res.setHeader('Referrer-Policy', 'no-referrer')
       const callback = req.url.split('?')[0] === '/auth/callback'
       const file = req.url === '/' || callback ? '/index.html' : req.url
+      const external = publicOrigin && req.headers.host === new URL(publicOrigin).host
+      if (external) req.external = true
       check(
-        ['localhost:' + server.address().port, '127.0.0.1:' + server.address().port].includes(
-          req.headers.host,
-        ),
+        external ||
+          ['localhost:' + server.address().port, '127.0.0.1:' + server.address().port].includes(
+            req.headers.host,
+          ),
       )
-      if (/^\/audio\/\d{1,3}-[0-5]\.mp3$/.test(file)) {
+      if (/^\/audio\/(?:\d{1,3}-[0-5]|class-[a-f0-9]{16})\.mp3$/.test(file)) {
         const audio = path.join(__dirname, '../web', file)
         if (!fs.existsSync(audio)) {
           res.writeHead(404)
@@ -74,7 +90,9 @@ const server = http
       if (Object.hasOwn(mime, file)) {
         res.setHeader('Content-Type', mime[file] + '; charset=utf-8')
         return res.end(
-          fs.readFileSync(path.join(__dirname, file.startsWith('/curriculum/') ? '..' : '../web', file)),
+          fs.readFileSync(
+            path.join(__dirname, file.startsWith('/curriculum/') ? '..' : '../web', file),
+          ),
         )
       }
       if (file !== '/api') {
@@ -84,7 +102,8 @@ const server = http
       check(
         req.method === 'POST' &&
           req.headers['content-type'] === 'application/json' &&
-          (!req.headers.origin || req.headers.origin === 'http://' + req.headers.host),
+          (!req.headers.origin ||
+            req.headers.origin === (external ? publicOrigin : 'http://' + req.headers.host)),
       )
       let body = ''
       req.setEncoding('utf8')
@@ -124,8 +143,13 @@ const server = http
             )
           }
         } else answer = await require('./model').generate(result)
+        if (res.destroyed && p.op === 'coachTurn') return
         result = transaction({ job: result, kid: result.kid, epoch: result.epoch, answer })
       }
+      if (p.op === 'coachHear')
+        result = await require('./voice')(Buffer.from(result.pcm, 'base64'), true, res)
+      if (p.op === 'classVoice' || p.op === 'coachVoice')
+        result = await require('./voice')(result.reply, false, res)
       if (p.op === 'scanSource') result = await require('./notebook').readLine(result)
       res.end(JSON.stringify(result))
     } catch (e) {

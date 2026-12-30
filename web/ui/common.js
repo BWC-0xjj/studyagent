@@ -54,14 +54,17 @@ async function api(op, fields = {}) {
 }
 function popup(title, html) {
   modal.innerHTML =
-    '<div class="row"><h2>' +
+    '<div class="row"><h2 id="modalTitle" tabindex="-1">' +
     title +
     '</h2>' +
     btn('close', icon('close'), 'round', 'aria-label="とじる"') +
     '</div>' +
     html +
     '<p class="error" role="alert"></p>'
+  modal.setAttribute('aria-labelledby', 'modalTitle')
   if (!modal.open) modal.showModal()
+  if (modal.querySelector('.connection,.previewPicker'))
+    modal.querySelector('#modalTitle').focus({ preventScroll: true })
 }
 const score = (k) => new Set(k.log.map((e) => e.id + '-' + e.v)).size
 function header() {
@@ -93,7 +96,7 @@ function header() {
   )
 }
 const foot = () =>
-  '<footer>まなびの森　·　ローカル体験版　' +
+  '<footer>まなびの森　·　算数　' +
   btn('parent', '保護者の方') +
   btn('teacher', '先生の方') +
   '<span>音声：HTS Voice Mei · MMDAgent / 名古屋工業大学 · CC BY 3.0</span></footer>'
@@ -135,12 +138,28 @@ function detail(e) {
     '　・　読み上げ ' +
     Number(e.reads || 0) +
     '回</p>' +
+    (e.classroom
+      ? '<p>森の教室　練習でできた問題 ' +
+        e.classroom.correct +
+        ' / ' +
+        e.classroom.answered +
+        '　見直し ' +
+        e.classroom.revisit +
+        ' 問</p>'
+      : '') +
+    (e.coaching
+      ? '<p>先生との対話　数や式が合った回数 ' +
+        e.coaching.matches +
+        ' 回　見直し ' +
+        e.coaching.revisit +
+        ' か所</p>'
+      : '') +
     (e.actions || [])
       .map((a) => '<div class="evidence">' + esc(a.q) + '　' + esc(a.a) + '</div>')
       .join('') +
     ((state.role === 'child' ||
       (state.role === 'parent' && state.kid.ai.enabled && state.kid.ai.adultOnly)) &&
-    e.first != null
+    (e.first != null || (state.role === 'child' && e.helped))
       ? btn('talk:l.' + e.key, 'この問題について聞く', 'link')
       : '') +
     '</details>'

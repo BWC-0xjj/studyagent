@@ -3,12 +3,13 @@ const fs = require('node:fs'),
   path = require('node:path'),
   { spawnSync } = require('node:child_process')
 const { randomUUID, createHash } = require('node:crypto')
-const memory = process.env.STUDY_DB === ':memory:' || process.platform !== 'win32'
+const hosted = !!process.env.STUDY_FAMILY_ORIGIN || process.env.NODE_ENV === 'production'
+const memory = hosted || process.env.STUDY_DB === ':memory:' || process.platform !== 'win32'
 const root = path.join(
   process.env.LOCALAPPDATA || require('node:os').homedir(),
   'ManabiNoMori',
   createHash('sha256')
-    .update(path.resolve(process.env.STUDY_DB || path.join(__dirname, '../data/study.sqlite')))
+    .update(path.resolve(process.env.STUDY_DB || path.join(__dirname, '../data/manabi.sqlite')))
     .digest('hex')
     .slice(0, 20),
 )
@@ -31,7 +32,9 @@ function read(id) {
   const name = file(id)
   if (!cache.has(id)) {
     const v =
-      !memory && fs.existsSync(name) ? JSON.parse(crypt(fs.readFileSync(name), false).toString()) : {}
+      !memory && fs.existsSync(name)
+        ? JSON.parse(crypt(fs.readFileSync(name), false).toString())
+        : {}
     if (v.owner && v.owner !== id) throw Error('保存先が違います。')
     cache.set(id, v)
   }
@@ -71,4 +74,4 @@ function linked() {
       : []
   return ids.filter((id) => id !== 'host' && read(id).registration)
 }
-module.exports = { read, write, host, memory, crypt, linked }
+module.exports = { hosted, read, write, host, memory, crypt, linked }

@@ -1,6 +1,7 @@
+import { gradeOptions } from './welcome.js'
 import { profileView } from './profile.js'
 import { pending, reviewQueue } from '../../curriculum/review.js'
-import { state, btn, score, detail, eventLabel } from '../ui/common.js'
+import { state, esc, btn, score, detail, eventLabel } from '../ui/common.js'
 import { avatar, many, icon, star, landscape, drawings, svg } from '../ui/art.js'
 import { catalog, lesson } from '../../curriculum/lessons.js'
 
@@ -46,7 +47,9 @@ function trails() {
     '<div class="trails">' +
     btn(
       'notebook',
-      icon('book', 25) + '<span>わたしの問題帳<small>写真から練習・復習</small></span>' + icon('next'),
+      icon('book', 25) +
+        '<span>わたしの問題帳<small>写真から練習・復習</small></span>' +
+        icon('next'),
     ) +
     btn(
       'start:' + l.id,
@@ -82,6 +85,21 @@ function topics() {
   )
 }
 function homePage() {
+  if (state.kid.hasFamily && !state.kid.schoolGrade) {
+    return (
+      '<div class="row head"><h1>きょうの がくしゅう</h1></div>' +
+      '<div class="teacherStatus">' +
+      icon('spark', 19) +
+      '<b>' +
+      esc(state.nickname) +
+      ' さん</b><span>ようこそ！</span></div>' +
+      '<section class="panel intro"><h2>いま なんねんせい？</h2>' +
+      '<p>学年をえらぶと、きょうのもんだいが出るよ。あとから変更できます。</p>' +
+      '<div class="gradeChoices">' +
+      gradeOptions() +
+      '</div></section>'
+    )
+  }
   const k = state.kid,
     g = k.grade,
     tests = reviewQueue(k),
@@ -101,6 +119,19 @@ function homePage() {
     '<div class="row head"><h1>きょうの がくしゅう</h1>' +
     gradePicker() +
     '</div>' +
+    (state.nickname
+      ? '<div class="teacherStatus">' +
+        icon('spark', 19) +
+        '<b>' +
+        esc(state.nickname) +
+        ' さん</b><span>' +
+        (k.ai.classroom
+          ? k.ai.remaining
+            ? 'AI 先生と学べるよ'
+            : '今日は端末で練習しよう'
+          : '図をうごかして練習しよう') +
+        '</span></div>'
+      : '') +
     '<section class="hero">' +
     landscape(l.art) +
     '<div class="heroText"><span class="tag">' +
@@ -225,7 +256,9 @@ function donePage() {
     '</strong><p>' +
     eventLabel(e) +
     (e.first != null
-      ? '</p>' + btn('talk:l.' + e.key, icon('spark') + 'とき方・採点について聞く', 'tutorLink') + '<p>'
+      ? '</p>' +
+        btn('talk:l.' + e.key, icon('spark') + 'とき方・採点について聞く', 'tutorLink') +
+        '<p>'
       : '') +
     '</p><p>つぎは ちがう もんだいで ためそう。</p><div class="flex">' +
     btn('home', 'ホームへ', 'soft') +

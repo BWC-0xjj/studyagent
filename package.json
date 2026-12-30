@@ -1,6 +1,6 @@
 {
   "name": "manabi-no-mori",
-  "version": "0.5.1",
+  "version": "0.6.0-beta.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,11 +9,15 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test tests/*.test.js",
-    "test:ui": "node tests/browser.js && node tests/worksheet-browser.js && node tests/oauth-browser.js"
+    "test:ui": "node tests/browser.js && node tests/worksheet-browser.js && node tests/oauth-browser.js && node tests/classroom-browser.js && node tests/coach-browser.js && node tests/family-browser.js"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "jose": "^6.3.1",
+    "qrcode-generator": "2.0.4",
     "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0"
   }
 }

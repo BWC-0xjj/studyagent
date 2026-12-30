@@ -31,9 +31,20 @@ const fail = (ok, msg = 'ChatGPT の認証を完了できませんでした。�
   if (!ok) throw Object.assign(Error(msg), { display: true })
 }
 const scopes = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct'
-function begin(session, profile, host, restore = false, signup = false) {
-  fail(/^127\.0\.0\.1:\d+$/.test(host), '127.0.0.1 のアドレスから開いてください。')
-  const saved = vault.read(profile).registration
+function begin(session, profile, host, restore = false, signup = false, mode = '') {
+  const web = vault.hosted
+  const identityOnly = web || mode === 'study'
+  if (web)
+    fail(
+      process.env.STUDY_CHATGPT_CLIENT_ID &&
+        process.env.STUDY_FAMILY_ORIGIN &&
+        host === new URL(process.env.STUDY_FAMILY_ORIGIN).host,
+      'サイトのログイン設定を確認してください。',
+    )
+  else fail(/^127\.0\.0\.1:\d+$/.test(host), '127.0.0.1 のアドレスから開いてください。')
+  const saved = web
+    ? { client: process.env.STUDY_CHATGPT_CLIENT_ID }
+    : vault.read(profile).registration
   if (restore)
     fail(
       saved,
@@ -43,9 +54,13 @@ function begin(session, profile, host, restore = false, signup = false) {
   const state = random(),
     nonce = random(),
     verifier = random(),
-    redirect = 'http://' + host + '/auth/callback'
-  for (const [key, r] of pending) if (r.until < Date.now() || r.session === session) pending.delete(key)
+    redirect = (web ? process.env.STUDY_FAMILY_ORIGIN : 'http://' + host) + '/auth/callback'
+  for (const [key, r] of pending)
+    if (r.until < Date.now() || r.session === session) pending.delete(key)
   pending.set(state, {
+    mode,
+    web,
+    identityOnly,
     session,
     nonce,
     verifier,
@@ -59,11 +74,11 @@ function begin(session, profile, host, restore = false, signup = false) {
   const params = new URLSearchParams({
     client_id: saved?.client || 'dynamic_agent_client',
     ...(saved ? {} : { agent_name_hint: 'まなびの森' }),
-    ext_agent_host_id: vault.host(),
+    ...(web ? {} : { ext_agent_host_id: vault.host() }),
     response_type: 'code',
     redirect_uri: redirect,
-    scope: scopes,
-    resource,
+    scope: identityOnly ? 'openid profile email' : scopes,
+    ...(identityOnly ? {} : { resource }),
     state,
     nonce,
     code_challenge_method: 'S256',
@@ -106,10 +121,10 @@ async function discovery() {
   fail(d.issuer === issuer && new URL(d.jwks_uri).origin === issuer)
   return d
 }
-function grant(params) {
+function grant(params, identityOnly = false) {
   return json(issuer + '/api/accounts/oauth/token', {
     method: 'POST',
-    body: new URLSearchParams({ ...params, resource }),
+    body: new URLSearchParams(identityOnly ? params : { ...params, resource }),
   })
 }
 function credentials(response, prior) {
@@ -133,13 +148,16 @@ function credentials(response, prior) {
 }
 async function exchange(r) {
   const d = await discovery()
-  const answer = await grant({
-    grant_type: 'authorization_code',
-    client_id: r.client,
-    code: r.code,
-    code_verifier: r.verifier,
-    redirect_uri: r.redirect,
-  })
+  const answer = await grant(
+    {
+      grant_type: 'authorization_code',
+      client_id: r.client,
+      code: r.code,
+      code_verifier: r.verifier,
+      redirect_uri: r.redirect,
+    },
+    r.identityOnly,
+  )
   const { payload } = await jwtVerify(answer.id_token, createLocalJWKSet(await json(d.jwks_uri)), {
     algorithms: ['RS256', 'ES256'],
     issuer,
@@ -153,14 +171,19 @@ async function exchange(r) {
       (!payload.azp || payload.azp === r.client) &&
       (!Array.isArray(payload.aud) || payload.aud.length === 1 || payload.azp === r.client),
   )
-  fail(!r.saved || r.saved.sub === payload.sub, '連携済みのChatGPTアカウントを選んでください。')
+  fail(
+    r.web || !r.saved || r.saved.sub === payload.sub,
+    '連携済みのChatGPTアカウントを選んでください。',
+  )
+  if (r.identityOnly) return { registration: { sub: payload.sub, client: r.client } }
   const tokens = credentials(answer)
   const catalog = await json(resource + '/models', {
     headers: { Authorization: 'Bearer ' + tokens.access },
   })
   const models = catalog.models
     ?.filter(
-      (m) => m.visibility === 'list' && typeof m.slug === 'string' && /^[\w.:-]{1,120}$/.test(m.slug),
+      (m) =>
+        m.visibility === 'list' && typeof m.slug === 'string' && /^[\w.:-]{1,120}$/.test(m.slug),
     )
     .map((m) => ({ id: m.slug, label: String(m.display_name || m.slug) }))
   fail(models?.length, '利用できるモデルがありません。APIキーで設定できます。')

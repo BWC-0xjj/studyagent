@@ -11,21 +11,24 @@ const poly = (ps, color) =>
   `<polygon points="${ps.map((p) => p.slice(0, 2).join(',')).join(' ')}" fill="${color}" stroke="#215368" stroke-width="1.6" stroke-linejoin="round"/>`
 const scene = (s, h = 198) => `<svg viewBox="0 0 420 ${h}" aria-hidden="true">${s}</svg>`
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
-function box(a, b, c, yaw) {
+function box(a, b, c, yaw, layers = c, grid = false) {
   const r = (yaw * Math.PI) / 180,
     u = 0.45,
     k = 108 / Math.max(a, b, c)
-  const points = Array.from({ length: 8 }, (_, i) => {
-    const x = ((i & 1) - 0.5) * a * k,
-      z = (((i >> 1) & 1) - 0.5) * b * k,
-      y = (((i >> 2) & 1) - 0.5) * c * k
+  function project(u1, v, level) {
+    const x = (u1 - a / 2) * k,
+      z = (v - b / 2) * k,
+      y = (c / 2 - level) * k
     const depth = x * Math.sin(r) + z * Math.cos(r)
     return [
       210 + x * Math.cos(r) - z * Math.sin(r),
       96 + y * Math.cos(u) + depth * Math.sin(u),
       depth * Math.cos(u) - y * Math.sin(u),
     ]
-  })
+  }
+  const points = Array.from({ length: 8 }, (_, i) =>
+    project((i & 1) * a, ((i >> 1) & 1) * b, i & 4 ? 0 : layers),
+  )
   const faces = [
     [0, 1, 3, 2],
     [4, 5, 7, 6],
@@ -35,15 +38,38 @@ function box(a, b, c, yaw) {
     [1, 3, 7, 5],
   ]
   const surfaces = faces.map((ids, i) => ({
+    ids,
     p: ids.map((j) => points[j]),
     color: ['#ffdc90', '#ffe8bf', '#83dec7', '#83dec7', '#65bad3', '#65bad3'][i],
   }))
   const depth = (f) => f.p.reduce((s, v) => s + v[2], 0)
+  function marks(f) {
+    if (!grid) return ''
+    const [p, q, , s] = f.p
+    const divide = (start, end, n) => start.map((x, i) => x + (end[i] - x) * n)
+    function stripe(start, end, width, count) {
+      return repeat(Math.min(99, count - 1), (j) => {
+        const x = divide(start, end, (j + 1) / count)
+        return line(
+          x[0],
+          x[1],
+          x[0] + width[0] - start[0],
+          x[1] + width[1] - start[1],
+          '#28606b',
+          0.85,
+        )
+      })
+    }
+    const face = faces.indexOf(f.ids)
+    return stripe(p, q, s, face < 4 ? a : b) + stripe(p, s, q, face < 2 ? b : layers)
+  }
   return scene(
     surfaces
       .sort((a, b) => depth(a) - depth(b))
-      .map((f) => poly(f.p, f.color))
-      .join('') + label(210, 202, '横 ' + a + ' × たて ' + b + ' × 高さ ' + c + ' cm'),
+      .map((f) => poly(f.p, f.color) + marks(f))
+      .join('') +
+      label(210, 202, '横 ' + a + ' × たて ' + b + ' × 高さ ' + c + ' cm') +
+      (grid ? label(64, 30, layers + ' / ' + c + ' 段', mint) : ''),
     215,
   )
 }
@@ -110,7 +136,7 @@ function fold(t) {
       label(345, 64, t <= 100 ? '← 左へ' : '↓ 下へ', mint),
   )
 }
-function frame(step, index, t) {
+export function frame(step, index, t, guided = null) {
   const [, id, a, b, c, d] = step.diagram
   if (id === 24) {
     const q = a * 2,
@@ -141,9 +167,9 @@ function frame(step, index, t) {
     return scene(
       `<rect x="60" y="${172 - level}" width="126" height="${level}" rx="6" fill="#309dcc" opacity="${a / weight}"/><path d="M60 18V164Q60 172 68 172H178Q186 172 186 164V18" fill="none" stroke="${ink}" stroke-width="4"/>` +
         repeat(11, (i) => line(60, 172 - i * 14, i % 5 ? 69 : 80, 172 - i * 14)) +
-        label(302, 54, '食塩 ' + (a * b) / 100 + ' g') +
-        label(302, 90, '全体 ' + weight + ' g') +
-        label(302, 139, rate + ' %', blue, 30),
+        label(302, 54, '食塩 ' + (guided?.hide && !index ? '?' : (a * b) / 100) + ' g') +
+        label(302, 90, '全体 ' + (guided?.hide && index === 1 ? '?' : weight) + ' g') +
+        label(302, 139, (guided?.hide && index >= 2 ? '?' : rate) + ' %', blue, 30),
     )
   }
   if (id === 26) {
@@ -156,21 +182,28 @@ function frame(step, index, t) {
         person(382 - k * t * b + 8, 119, orange, -1, t) +
         line(38, 135, 38 + k * t * a, 135, mint, 7) +
         line(382, 135, 382 - k * t * b, 135, orange, 7) +
-        label(210, 172, '残り ' + Math.round((a + b) * (c - t)) + ' m'),
+        label(210, 172, '残り ' + Number(((a + b) * (c - t)).toFixed(2)) + ' m'),
     )
   }
   if (id === 27) return fold(t) + '<b>一辺 ' + a + ' cm</b>'
-  if (id === 28) return box(a, b, c, t)
+  if (id === 28) return box(a, b, c, t, guided?.layers, !!guided)
   if (id === 29) {
     const turn = c / (a + b),
       down = t <= turn,
       x = 38 + (344 * (down ? t * (a + b) : c - (t - turn) * (a - b))) / c
-    const water = repeat(13, (i) => label(((i * 36 + (t * b * 344) / c) % 468) - 20, 152, '→', blue, 24))
+    const water = repeat(13, (i) =>
+      label(((i * 36 + (t * b * 344) / c) % 468) - 20, 152, '→', blue, 24),
+    )
     return scene(
       '<rect y="118" width="420" height="55" rx="10" fill="#d2f1ff"/>' +
         water +
         label(210, 27, '川の流れ → 時速' + b + 'km', blue) +
-        label(210, 57, (down ? '下り → ' : '上り ← ') + '時速' + (down ? a + b : a - b) + 'km', mint) +
+        label(
+          210,
+          57,
+          (down ? '下り → ' : '上り ← ') + '時速' + (down ? a + b : a - b) + 'km',
+          mint,
+        ) +
         `<g transform="translate(${x} 117) scale(${down ? 1 : -1} 1)"><path d="M-27 -13H30L18 2H-18Z" fill="${ink}"/><path d="M-6 -16V-50L19 -16Z" fill="${orange}"/><path d="M-10 -17V-43L-25 -17Z" fill="${mint}"/></g>` +
         label(44, 192, '出発点') +
         label(370, 192, '折り返し'),
@@ -279,4 +312,46 @@ export function bindLab(step, index, root = document.querySelector('.lesson .lab
     }
     raf = requestAnimationFrame(tick)
   }
+}
+
+// Distances are expressed in metres before projecting the two paths onto a shared axis.
+export function walking(diagram, tool, t) {
+  const [, , a, b, h] = diagram
+  const parallel = tool === 'parallel'
+  const distance = (a + b) * h
+  const green = tool === 'right' ? 0 : a * t
+  const amber = tool === 'left' ? 0 : b * t
+  const k = 332 / (distance + (parallel ? b * h : 0))
+  const x = 44 + green * k,
+    start = 44 + distance * k,
+    y = start + (parallel ? 1 : -1) * amber * k
+  const meters = (n) => Number(n.toFixed(2)) + ' m'
+  return scene(
+    label(
+      210,
+      21,
+      { left: 'A だけ動く', right: 'B だけ動く', parallel: '同じ向き → →', meet: '向かい合う → ←' }[
+        tool
+      ],
+      ink,
+      16,
+    ) +
+      label(98, 51, 'A  分速 ' + a + ' m', mint) +
+      label(319, 51, 'B  分速 ' + b + ' m', orange) +
+      line(44, 126, 376, 126, '#c8ddd8', 5) +
+      person(x - 8, 124, mint, 1, tool === 'right' ? 0 : t) +
+      person(y + 8, 124, orange, parallel ? 1 : -1, tool === 'left' ? 0 : t) +
+      line(44, 138, x, 138, mint, 7) +
+      line(start, 138, y, 138, orange, 7) +
+      label(85, 166, meters(green), mint) +
+      label(335, 166, meters(amber), orange) +
+      label(
+        210,
+        198,
+        '２人の間  ' + meters(distance - green + (parallel ? amber : -amber)),
+        ink,
+        21,
+      ),
+    214,
+  )
 }

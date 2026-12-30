@@ -33,7 +33,7 @@ export const items = [
     values: [],
   },
 ]
-export async function fixture() {
+export async function fixture(coachReply) {
   const requests = []
   const stub = createServer(async (req, res) => {
     let raw = ''
@@ -43,7 +43,21 @@ export async function fixture() {
     const result =
       p.text.format.name === 'page'
         ? { items }
-        : { reply: '１分ごとに縮まる距離を考えよう。２人の速さを足すと？' }
+        : p.text.format.name === 'coach'
+          ? coachReply?.(JSON.parse(p.input[0].content[0].text)) || {
+              beats: [
+                {
+                  tool: 'left',
+                  amount: 1,
+                  marks: [],
+                  note: '左の子だけ',
+                  say: '左の子だけなら、縮まる距離はどうなるかな。',
+                },
+              ],
+              ask: '何メートル短くなる？',
+              check: 'left',
+            }
+          : { reply: '１分ごとに縮まる距離を考えよう。２人の速さを足すと？', cue: 'demo' }
     res.end(
       JSON.stringify({
         status: 'completed',

@@ -1,3 +1,4 @@
+import { familyPanel } from './family.js'
 import { connectionCard } from './connections.js'
 import { profileView } from './profile.js'
 import { aiSettings } from './worksheet.js'
@@ -25,37 +26,38 @@ const form = (action, html, text) =>
   '</button></form>'
 function adultGate(type) {
   const teacher = type === 'teacher',
-    restore = type === 'restore',
+    restore = type === 'restore' || (type === 'parent' && state.kid.hasFamily),
     create = type === 'create'
   const desc = teacher
     ? '教室ID と暗証番号でログインします。'
     : create
       ? '新しい体験教室を作成します。ID は作成後に表示されます。'
       : restore
-        ? 'ID と暗証番号でログインするか、下の ChatGPT ボタンで続けてください。'
-        : state.kid.protected
-          ? '保護者の暗証番号を入力してください。'
-          : '初回設定です。保護者の方が暗証番号を決めてください。'
+        ? '保護者 ID と暗証番号を入力してください。'
+        : '初回設定です。保護者の方が暗証番号を決めてください。'
   popup(
     teacher || create ? '先生の方' : '保護者の方',
     '<p>' +
       desc +
       '</p>' +
       form(
-        create ? 'teacher' : type,
+        create || teacher ? 'teacher' : restore ? 'parentLogin' : 'registerParent',
         (teacher || restore
-          ? field('id', teacher ? '教室ID' : 'プロフィールID', 'text', 'required')
+          ? field('id', teacher ? '教室ID' : '保護者 ID', 'text', 'required')
           : '') + pinField(),
         create ? '教室を作成' : 'すすむ',
       ) +
       (restore
-        ? btn('restoreGPT', 'Continue with ChatGPT', 'gpt') +
-          '<small>ChatGPT は ID・暗証番号の入力不要です。未連携の場合は新しい家庭を登録します。既存の家庭への連携は ID と暗証番号でログインした後に設定してください。</small>'
+        ? (state.canGPT ? btn('restoreGPT', 'Continue with ChatGPT', 'gpt') : '') +
+          btn('familyRecover', '暗証番号を忘れた方', 'link') +
+          (state.canGPT
+            ? '<small>ChatGPT 連携は保護者専用。既存の家庭では保護者 ID でログインしてから連携してください。</small>'
+            : '')
         : '') +
       (teacher
         ? btn('create', '新しい教室を作成', 'link')
         : !create && !restore
-          ? btn('restore', '別のプロフィールでログイン', 'link')
+          ? btn('restore', '別の保護者 ID でログイン', 'link')
           : '') +
       '<small>体験用です。実在する児童の情報は使用しないでください。</small>',
   )
@@ -89,18 +91,24 @@ function parentPage() {
   const k = state.kid,
     week = k.log.filter((e) => Date.now() - e.date < dayMs * 7)
   return (
-    '<div class="row head"><h1>今週のようす</h1>' +
+    '<div class="row head"><h1>家族のホーム</h1>' +
     btn('refresh', icon('repeat') + '更新', 'soft') +
-    '</div><p>プロフィールID　<b>' +
-    k.id +
-    '</b>　・　直近７日間</p>' +
+    '</div><p>保護者 ID　<b>' +
+    state.parent.id +
+    '</b></p>' +
+    familyPanel() +
+    '<h2>' +
+    esc(state.family.find((m) => m.id === k.id)?.name) +
+    ' の１週間</h2>' +
     '<div class="metrics">' +
     [
       ['教材への取り組み', week.length],
       ['補助なしで初回正解', week.filter((e) => !e.held && e.independ).length],
       ['再テスト', week.filter((e) => e.review).length],
     ]
-      .map(([label, value]) => '<div class="panel">' + label + '<strong>' + value + '</strong></div>')
+      .map(
+        ([label, value]) => '<div class="panel">' + label + '<strong>' + value + '</strong></div>',
+      )
       .join('') +
     '</div>' +
     profileView(k) +
@@ -146,8 +154,7 @@ function parentPage() {
           '教室に参加',
         )) +
     '<hr>' +
-    btn('newKid', '新しいプロフィールを作成', 'link') +
-    btn('restore', 'プロフィールを切替', 'link') +
+    btn('restore', '別の保護者 ID でログイン', 'link') +
     btn('clear', 'このプロフィールの記録を削除', 'link') +
     '</section></section></div>'
   )
@@ -212,7 +219,9 @@ function teacherPage() {
     state.room +
     '</h2><p>再ログイン用にIDと暗証番号を保管してください。体験用の架空データに限ります。</p>' +
     btn('invite', '招待コードを発行', 'deep') +
-    state.invites.map((i) => '<p><b>' + i.code + '</b>　' + jst(i.expires, true) + 'まで</p>').join('') +
+    state.invites
+      .map((i) => '<p><b>' + i.code + '</b>　' + jst(i.expires, true) + 'まで</p>')
+      .join('') +
     '</section><section class="panel"><h2>再テスト</h2><p>未実施　' +
     list.filter((k) => !k.log.some((e) => e.review)).length +
     '人</p><p>練習の48時間後から７日以内に、未使用の問題を提示します。</p></section></aside></div>'

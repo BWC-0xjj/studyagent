@@ -26,8 +26,9 @@ function setup({ kind, model, secret }) {
   return { kind, model, secret: local ? undefined : secret }
 }
 function describe(id) {
-  const { active, registration, models, tokens } = vault.read(id)
+  const { active, registration, models, tokens, child } = vault.read(id)
   return {
+    classroom: child ? name(child) : '',
     kind: active?.kind,
     model: active?.model,
     linked: !!registration,

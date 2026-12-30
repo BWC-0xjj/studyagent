@@ -12,11 +12,11 @@ test('Class isolation, invitation, worksheet, publication, corrections and withd
   await teacher('teacher', { pin })
   await other('teacher', { pin })
   const code = (await teacher('invite')).invites[0].code
-  await family('parent', { pin })
+  const root = await family('registerParent', { pin })
   await family('join', { code }, true)
   const { kid } = await family('join', { code, consent: true })
   const again = client(server.url)
-  await again('parent', { pin })
+  await again('registerParent', { pin })
   await again('join', { code, consent: true }, true)
   const id = kid.id
   const photo = 'data:image/jpeg;base64,AA=='
@@ -31,14 +31,14 @@ test('Class isolation, invitation, worksheet, publication, corrections and withd
   assert.ok(!child.pages)
   await family('page', { slot: 1 }, true)
   await family('invite', {}, true)
-  await family('parent', { pin: '999999' }, true)
+  await family('parentLogin', { id:root.parent.id,pin: '999999' }, true)
   await teacher('plan', { ...plan, status: '正解' })
   assert.deepEqual((await family('state')).kid.plan.ids, [])
-  await family('parent', { pin })
+  await family('parentLogin', { id:root.parent.id,pin })
   await family('leave')
   assert.equal((await teacher('state')).classList.length, 0)
   await teacher('plan', plan, true)
-  assert.equal((await fetch(server.url + '/data/study.sqlite')).status, 404)
+  assert.equal((await fetch(server.url + '/data/manabi.sqlite')).status, 404)
 })
 test('First response, expression, assistance and duplicate submission', async (t) => {
   const server = await launch()
@@ -83,14 +83,14 @@ test('Family notebook consent, review, answer privacy, grade persistence and era
   const k = (await call('grade', { grade: 3 })).kid
   assert.equal(k.schoolGrade, 5)
   assert.equal(k.grade, 3)
-  await call('parent', { pin })
+  const { parent } = await call('registerParent', { pin })
   await call('camera', { enabled: true })
   await call('child')
   const source = (await call('capture', { photo })).kid.sources[0].id
   await outsider('sourceImage', { source }, true)
   const approve = { source, topic: 23, question: '濃さの問題', answer: '2/5' }
   await call('approveSource', approve, true)
-  await call('parent', { pin })
+  await call('parentLogin', { id:parent.id,pin })
   await call('approveSource', approve)
   assert.equal((await call('child')).kid.sources[0].answer, undefined)
   await call('original', { source, value: '0.3' })
@@ -102,7 +102,8 @@ test('Family notebook consent, review, answer privacy, grade persistence and era
   const logout = await call('logout')
   assert.notEqual(logout.kid.id, k.id)
   await call('sourceImage', { source }, true)
-  await call('restore', { pin, id: k.id })
+  await call('parentLogin', { pin, id: k.id }, true)
+  await call('parentLogin', { pin, id: parent.id })
   await call('camera', { enabled: false })
   await call('capture', { photo }, true)
   assert.equal((await call('removeSource', { source })).kid.sources.length, 0)

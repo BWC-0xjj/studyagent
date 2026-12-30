@@ -1,6 +1,7 @@
 /data/*
 !/data/README.md
 /node_modules/
+/references/
 *.log
 .env
 .DS_Store

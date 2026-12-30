@@ -13,6 +13,55 @@
 dialog:has(.tutor) {
   width: min(94vw, 590px);
 }
+dialog:has(.inClass) {
+  width: min(94vw, 900px);
+}
+.switchClass {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.inClass .thread,
+.classroom:empty {
+  display: none;
+}
+.classroom {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.teacherTalk,
+.classBoard {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--pale);
+  overflow: auto;
+}
+.teacherTalk div {
+  white-space: pre-line;
+  margin-top: 8px;
+}
+.teacherTalk small {
+  margin-top: 4px;
+}
+.classBoard {
+  background: #f6fbfa;
+  border: 2px solid #9acebc;
+  text-align: center;
+}
+.classBoard > b,
+.teacherTalk > b {
+  color: #05654f;
+  font-size: 14px;
+}
+.classBoard .lab {
+  padding: 4px;
+}
+@media (min-width: 760px) {
+  .classroom:has(.classBoard) {
+    grid-template-columns: 2fr 3fr;
+  }
+}
 .tutor,
 .reading {
   overflow-wrap: anywhere;
@@ -227,8 +276,7 @@ dialog:has(.tutor) {
   margin-top: 14px;
 }
 
-.providerCard,
-.connection section {
+.providerCard {
   padding: 18px;
   background: #f0f8f6;
   border: 1px solid #d9ebe5;
@@ -254,31 +302,266 @@ dialog:has(.tutor) {
   margin: 12px 0;
   font-size: 16px;
 }
-.connection .flex,
 .providerCard button {
-  margin-top: 12px;
+  margin: 12px 10px 0 0;
 }
-.connection label[hidden] {
-  display: none;
+/* Family model settings and lesson selection */
+dialog:has(.connection, .previewPicker) {
+  --inset: clamp(16px, 4.8vw, 26px);
+  width: min(530px, 95vw);
+  max-width: 95vw;
+  max-height: 92dvh;
+  padding: 0 var(--inset) 20px;
+  overscroll-behavior: contain;
 }
-.connection button,
-.connection select {
-  max-width: 100%;
+dialog:has(.connection, .previewPicker) > .row {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 13px var(--inset);
+  margin: 0 calc(-1 * var(--inset));
+  background: white;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: nowrap;
 }
-
-a.gpt {
-  text-align: center;
-  text-decoration: none;
-  box-sizing: border-box;
+dialog:has(.connection, .previewPicker) > .row h2 {
+  font-size: 20px;
 }
-.welcome .stack .gpt {
-  margin: 0;
+dialog:has(.connection, .previewPicker) > .error:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  padding: 12px;
+  background: #fff2ee;
+  border: 1px solid #eed3ca;
+  border-radius: 12px;
+  font-size: 14px;
 }
-
-.connection label[hidden] {
+dialog > .error:empty,
+.connection [hidden] {
   display: none !important;
 }
-.connection [value='catalog'] {
-  margin: 10px 0;
+.connection small:empty,
+.sampleTeacher:empty {
+  display: none;
+}
+.connection section {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 22px 0;
+  overflow-wrap: anywhere;
+}
+.connection section + section {
+  border-top: 1px solid var(--border);
+}
+.connection section:last-child {
+  padding-bottom: 0;
+}
+.connection .serviceHeading,
+.trialModel,
+.connected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #087558;
+}
+.connection h3 {
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.connection .connected {
+  margin-left: auto;
+  flex: none;
+  padding: 4px 10px;
+  background: #e6f6ee;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+}
+.connected::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: #078363;
+  border-radius: 50%;
+}
+.connection p,
+.connection small,
+.connection button,
+.connection form,
+.previewPicker p,
+.previewPicker small {
+  margin: 0;
+}
+.connection p {
   font-size: 14px;
+}
+.connection small,
+.previewPicker small {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #566d70;
+}
+.connection .testStatus,
+.connection .modelHint,
+.sampleTeacher:not(:empty) {
+  padding: 12px 14px;
+  background: #eff8f4;
+  border-radius: 12px;
+  color: #15644e;
+}
+.connection form,
+.previewPicker form,
+.modelFields,
+.trialActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.connection :is(input:not([type='checkbox']), select),
+.previewPicker select {
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  font-size: 16px;
+  background: white;
+  border-radius: 11px;
+  min-height: 46px;
+}
+.connection label,
+.previewPicker label {
+  font-size: 14px;
+}
+.connection button,
+.previewPicker button {
+  font-size: 15px;
+  min-height: 44px;
+  border-radius: 12px;
+  line-height: 1.5;
+  padding: 10px 14px;
+}
+.connection .gpt {
+  min-height: 48px;
+}
+.connection .soft,
+.connection .exampleAction {
+  color: #116b56;
+  background: white;
+  border: 1px solid #c7ddd6;
+}
+.connection .soft:hover,
+.connection .exampleAction:hover {
+  background: #f0f9f5;
+}
+.connection .trialActions {
+  gap: 10px;
+  margin-top: 4px;
+}
+.trialActions .deep,
+.previewPicker .deep {
+  min-height: 50px;
+}
+.connection .exampleAction {
+  border-color: transparent;
+  background: #f1f7f5;
+}
+.connection .exampleAction svg:last-child {
+  margin-left: auto;
+}
+.connection .modelChanges,
+.connection .flex {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.connection .flex button {
+  flex: 1;
+}
+.connection details {
+  border: 0;
+  padding: 0;
+}
+.connection summary {
+  color: #0a7057;
+  background: #eff7f3;
+  border-radius: 12px;
+  min-height: 46px;
+  padding: 12px 14px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.connection summary:hover {
+  background: #e2f1ea;
+}
+.connection details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.connection details[open] > form,
+.connection .manualModel[open] label {
+  margin-top: 14px;
+}
+.connection .manualModel summary {
+  background: none;
+  justify-content: start;
+  padding: 0;
+  display: list-item;
+}
+.connection .modelFields {
+  gap: 10px;
+}
+.connection .disconnect {
+  color: #a43f34;
+  justify-self: start;
+  padding-left: 0;
+}
+.sampleTeacher:not(:empty) {
+  display: grid;
+  gap: 8px;
+}
+.previewPicker {
+  padding: 18px 0 4px;
+  overflow-wrap: anywhere;
+}
+.previewPicker .trialModel {
+  color: #0d735b;
+  font-weight: 700;
+}
+.previewPicker .previewInputs {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 110px;
+}
+.questionSheet {
+  background: #f1f8f4;
+  border-radius: 14px;
+  padding: 18px;
+}
+.questionSheet b {
+  display: block;
+  color: #176a55;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.previewPicker .sampleQuestion {
+  color: var(--ink);
+  line-height: 1.85;
+}
+@media (max-width: 500px) {
+  .previewPicker .previewInputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .connection .serviceHeading {
+    gap: 6px;
+  }
+  .connection h3 {
+    font-size: 16px;
+  }
+  .connection .deep {
+    padding-inline: 9px;
+  }
 }

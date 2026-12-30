@@ -1,5 +1,7 @@
 const { one, run } = require('./database')
 const { lesson } = require('../curriculum/lessons')
+const { classroomPlan } = require('../curriculum/classroom')
+const { createHash } = require('node:crypto')
 const { solve, same, validateWork, auditLesson, normalize, scalar } = require('./arithmetic')
 const examples = {
   challenge: [
@@ -28,7 +30,15 @@ const examples = {
     '为什么',
     '哪里错了',
   ],
-  next: ['次はどうする', 'つぎ', '続きが見たい', 'そのあとは', 'もう一つ', '次のステップ', '下一步'],
+  next: [
+    '次はどうする',
+    'つぎ',
+    '続きが見たい',
+    'そのあとは',
+    'もう一つ',
+    '次のステップ',
+    '下一步',
+  ],
   picture: ['図で説明して', '絵で見せて', '図で見たい', 'グラフ', '線分図', '画图'],
   alternative: [
     '別のやり方',
@@ -90,7 +100,9 @@ function context(k, target) {
   const [kind, key, index] = target.split('.')
   if (kind === 'n') {
     const source = one('SELECT * FROM notebook WHERE kid=? AND id=?', k.id, key)
-    requireThat(source && ['ready', 'pending'].includes(source.status) && /^(0|[1-9]\d*)$/.test(index))
+    requireThat(
+      source && ['ready', 'pending'].includes(source.status) && /^(0|[1-9]\d*)$/.test(index),
+    )
     const attempts = JSON.parse(source.attempts),
       a = attempts[+index]
     requireThat(a)
@@ -117,7 +129,7 @@ function context(k, target) {
   requireThat(kind === 'l')
   const event = one('SELECT data FROM events WHERE kid=? AND id=?', k.id, key)
   const item = JSON.parse(event?.data || k.draft)
-  requireThat(item?.key === key && item.first != null)
+  requireThat(item?.key === key && (item.first != null || (item.helped && item.phase !== 'solo')))
   const l = lesson(item.id, item.v)
   const expression = item.expression || item.actions.find((a) => a.q === '最初の式')?.a
   return {
@@ -153,15 +165,62 @@ function persist(k, c, target, thread) {
   )
 }
 function turn(k, p, now, aiReply) {
-  requireThat(typeof p.target === 'string' && /^(n\.[a-f0-9-]+\.\d{1,3}|l\.[\w-]{1,64})$/.test(p.target))
+  requireThat(
+    typeof p.target === 'string' && /^(n\.[a-f0-9-]+\.\d{1,3}|l\.[\w-]{1,64})$/.test(p.target),
+  )
   const c = context(k, p.target)
   if (k.parentThread) requireThat(c.source || c.event)
-  const threadId = (k.parentThread ? 'parent.' : '') + p.target
+  const threadId = (k.parentThread ? 'parent.'+require('./accounts').forKid(k.id).id+'.' : '') + p.target
   const thread = JSON.parse(
     one('SELECT data FROM discussions WHERE kid=? AND target=?', k.id, threadId)?.data ||
       '{"messages":[],"cursor":0}',
   )
+  if (['coachOpen','coachTurn','coachVoice'].includes(p.op)) {
+    return require('./coach').handle(k,c,thread,p,aiReply,()=>persist(k,c,threadId,thread))
+  }
+  function board() {
+    if (c.held || !c.proof || k.parentThread) return null
+    const steps = c.l?.steps || c.proof.steps
+    if (!steps.length) return null
+    const i = Math.min(steps.length - 1, Math.max(0, thread.cursor - 1))
+    const diagram = c.lab ? { lab: c.lab, step: Math.min(2, i) } : c.l ? { step: i } : steps[i]
+    return { diagram, number: i + 1, total: steps.length, ask: c.l?.steps[i].ask }
+  }
+  function plan() {
+    if (k.parentThread || c.held || !c.proof) return []
+    return classroomPlan(c.l, c.lab)
+  }
+  if (p.op === 'classCheck') {
+    const step = Number.isInteger(p.index) && plan()[p.index]
+    requireThat(step && step.choices.includes(p.choice))
+    const checks = (thread.checks ??= {})
+    const previous = checks[p.index]
+    requireThat(
+      !previous?.correct && (previous?.tries || 0) === p.tries && p.turn === thread.messages.length,
+      '記録が変わったよ。教室を開き直してね。',
+    )
+    checks[p.index] = {
+      choice: p.choice,
+      correct: p.choice === step.value,
+      tries: p.tries + 1,
+      date: now,
+    }
+    persist(k, c, threadId, thread)
+    return checks[p.index]
+  }
   const result = () => ({
+    scenes: plan().map(({ value, ...s }, index) => {
+      const narration = c.l ? s.line + ' ' + s.ask : s.line
+      const clip = createHash('sha256').update(narration).digest('hex').slice(0, 16)
+      const offset = (threadId.charCodeAt(threadId.length - 2) + index) % s.choices.length
+      return {
+        ...s,
+        clip,
+        choices: s.choices.slice(offset).concat(s.choices.slice(0, offset)),
+        check: thread.checks?.[index],
+      }
+    }),
+    board: board(),
     messages: thread.messages,
     question: c.question,
     first: c.first,
@@ -196,16 +255,19 @@ function turn(k, p, now, aiReply) {
   }
   const equation = (s) => s.left + ' ' + s.op + ' ' + s.right + ' ＝ ' + s.value
   if (p.op === 'aiChat') {
-    requireThat(typeof aiReply === 'string')
+    requireThat(typeof aiReply?.reply === 'string')
     message.action = 'ai'
-    message.reply = aiReply
+    message.reply = aiReply.reply
+    message.cue = aiReply.cue
+    message.scene = Number.isInteger(p.scene) && plan()[p.scene] ? p.scene : 0
   } else if (action === 'hold') hold()
   else if (action === 'scan') {
     message.reply = c.source
       ? '写真の式と答えを見くらべよう。読み直した結果は、確認してから記録するよ。'
       : '画面で選んだ最初の答えは「' + c.first + '」だよ。入力と計算を別々に確かめよう。'
   } else if (action === 'challenge') {
-    if (c.a && c.a.correct == null) {
+    if (c.first == null) message.reply = 'まだ最初の答えがないよ。いっしょに考えよう。'
+    else if (c.a && c.a.correct == null) {
       hold()
       message.reply = '読み取った答えや条件を確かめてね。' + message.reply
     } else if (
@@ -314,7 +376,10 @@ function turn(k, p, now, aiReply) {
           : '最後の計算を逆から確かめよう。')
     else if (guide || (!c.l && s)) {
       message.reply =
-        i + 1 + 'つめ。' + (guide ? guide.ask + '\n' + guide.hint + ' → ' + guide.value : equation(s))
+        i +
+        1 +
+        'つめ。' +
+        (guide ? guide.ask + '\n' + guide.hint + ' → ' + guide.value : equation(s))
       thread.cursor++
     } else
       message.reply =
@@ -344,13 +409,42 @@ function prompt(k, p) {
   )
   const c = context(k, p.target)
   const info = c.source && require('./worksheet').info(c.source.id)
+  const index = Number.isInteger(p.scene) && record.scenes[p.scene] ? p.scene : 0
+  const scene = record.scenes[index]
+  const [type, topic, a, , time] = scene?.diagram || []
+  const id = type === 'lab' ? topic : null
+  const max = { 25: a, 26: time, 28: 360 }[id]
+  const position =
+    Number.isFinite(p.position) && p.position >= 0 && p.position <= max ? p.position : undefined
   return {
     grade: k.grade,
-    question: record.question,
-    first: record.first,
-    work: info?.work,
-    verified: record.held ? null : c.proof?.answer,
-    formula: c.proof?.expression,
+    board: scene
+      ? {
+          step: index + 1,
+          total: record.scenes.length,
+          transfer: scene.transfer,
+          question: scene.ask,
+          equation: scene.equation,
+          guide: scene.line,
+          lastChoice: scene.check?.choice,
+          position,
+          layers:
+            id === 28 && Number.isInteger(p.layers) && p.layers >= 1 && p.layers <= time
+              ? p.layers
+              : undefined,
+          control: { 25: '加えた水(g)', 26: '経過時間(分)', 28: '回転角度' }[id],
+        }
+      : record.board && {
+          step: record.board.number,
+          total: record.board.total,
+          question: record.board.ask,
+          calculation: c.l ? undefined : c.proof.steps[record.board.number - 1],
+        },
+    question: scene?.transfer ? scene.ask : record.question,
+    first: scene?.transfer ? undefined : record.first,
+    work: scene?.transfer ? undefined : info?.work,
+    verified: record.held || scene?.transfer ? null : c.proof?.answer,
+    formula: scene?.transfer ? scene.equation : c.proof?.expression,
     history: record.messages.slice(-5).map((m) => [m.text, m.reply]),
     text: p.text,
   }

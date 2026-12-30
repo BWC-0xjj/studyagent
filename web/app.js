@@ -1,12 +1,20 @@
-import { loadModels, settings, connect, callback, testConnection, unlink } from './pages/connections.js'
+import {
+  settings,
+  connect,
+  callback,
+  testConnection,
+  testTeacher,
+  unlink,
+} from './pages/connections.js'
 import { tool, pageDialog, scanSheet, saveSheet } from './pages/worksheet.js'
-import { dialogue, ask, readMath } from './learning/tutor.js'
+import { dialogue, ask, readMath, previewPicker, startPreview } from './learning/tutor.js'
 import { notebook, openSource } from './pages/notebook.js'
-import { welcome } from './pages/welcome.js'
+import { welcome, gradeOptions } from './pages/welcome.js'
 import { silence } from './learning/speech.js'
 import { icon } from './ui/art.js'
 import {
   state,
+  esc,
   screenName,
   setScreen,
   show,
@@ -30,6 +38,7 @@ import {
   field,
 } from './pages/adults.js'
 import { startLesson, renderSession, lessonAction } from './learning/session.js'
+import { familyAction, familySubmit, childLogin } from './pages/family.js'
 let busy = false
 function navigate(name = 'home') {
   modal.close()
@@ -38,10 +47,12 @@ function navigate(name = 'home') {
   setScreen(name)
   if (state.role === 'teacher') setScreen('teacher')
   if (state.role === 'parent') setScreen('parent')
-  if (state.role === 'child' && (name === 'choose' || name === 'welcome' || !state.kid.schoolGrade)) {
-    app.innerHTML = welcome(
-      name === 'choose' || (!state.kid.schoolGrade && name === 'home' && state.kid.protected),
-    )
+  if (
+    state.role === 'child' &&
+    !state.kid.hasFamily &&
+    (name === 'choose' || name === 'welcome' || !state.kid.schoolGrade)
+  ) {
+    app.innerHTML = welcome(name === 'choose')
     window.scrollTo(0, 0)
     return
   }
@@ -57,7 +68,11 @@ function navigate(name = 'home') {
       done: donePage,
     }[screenName]()
     app.innerHTML =
-      header() + '<main class="wrap">' + content + '</main>' + (state.role === 'child' ? foot() : '')
+      header() +
+      '<main class="wrap">' +
+      content +
+      '</main>' +
+      (state.role === 'child' ? foot() : '')
   }
   window.scrollTo(0, 0)
 }
@@ -80,8 +95,11 @@ async function guard(action) {
     document.body.removeAttribute('aria-busy')
   }
 }
-async function handle(action) {
+async function handle(action, button) {
   const [op, x, y, z] = action.split(':')
+  if (op.startsWith('family')) return familyAction(op, x)
+  if (op === 'choose' && state.kid.hasFamily)
+    return popup('学年をえらぶ', '<div class="gradeChoices">' + gradeOptions() + '</div>')
   if (op === 'choose' || op === 'welcome') return show(op)
   if (op === 'enrol') {
     await api('enrol', { grade: +x })
@@ -90,9 +108,15 @@ async function handle(action) {
   if (op === 'logout')
     return popup(
       'ログアウト',
-      '<p>再ログイン用のIDを控えてください。暗証番号未設定の体験プロフィールには戻れません。</p><p>ID　' +
-        (state.room || state.kid.id) +
-        '</p>' +
+      (state.room || state.parent || state.kid.hasFamily
+        ? '<p>再ログイン用の ID と暗証番号を確認してください。</p><p>' +
+          (state.room
+            ? '教室 ID　' + state.room
+            : state.parent
+              ? '保護者 ID　' + state.parent.id
+              : '子ども ID　' + state.kid.id) +
+          '</p>'
+        : '<p>ログアウトすると、この体験の記録には戻れません。</p>') +
         btn('exitNow', 'ログアウトする', 'deep'),
     )
   if (op === 'exitNow') {
@@ -114,11 +138,55 @@ async function handle(action) {
     await api('state')
     return show('notebook')
   }
-  if (op === 'connections') return settings()
-  if (op === 'connectGPT') return connect()
-  if (op === 'loginGPT') return connect('')
-  if (op === 'selectGPT') return connect('', x)
-  if (op === 'restoreGPT') return connect(modal.querySelector('input[name=id]').value.trim())
+  if (op === 'houseSettings' || op === 'connections') return settings()
+  if (op === 'studyGPT')
+    return popup(
+      '保護者の方へ',
+      '<p>連携済みの ChatGPT で保護者ご本人が認証し、学習する子どもを選んでください。個人プランの利用枠は使いません。</p>' +
+        (state.hosted
+          ? ''
+          : field('guardian', '保護者 ID', 'text', 'maxlength="10" autocomplete="off"')) +
+        btn('startStudyGPT', 'Continue with ChatGPT', 'gpt'),
+    )
+  if (op === 'startStudyGPT')
+    return connect(
+      button,
+      modal.querySelector('[name=guardian]')?.value.trim().toLowerCase(),
+      undefined,
+      true,
+    )
+  if (op === 'enterStudy') {
+    const ticket = modal.querySelector('[data-ticket]').dataset.ticket
+    await api('enterStudy', { ticket, id: x })
+    return show()
+  }
+  if (op === 'unlinkIdentity') {
+    await api('unlinkIdentity')
+    show()
+    return settings()
+  }
+  if (op === 'connectGPT') return connect(button)
+  if (op === 'loginGPT') return connect(button, '')
+  if (op === 'selectGPT') return connect(button, '', x)
+  if (op === 'restoreGPT')
+    return connect(button, modal.querySelector('input[name=id]').value.trim())
+  if (op === 'platformConfirm')
+    return popup(
+      '家庭の AI を切り替えますか？',
+      '<p>保存した教室用のキーを削除し、全員の許可をリセットします。</p>' +
+        btn('platformAI', '切り替える', 'deep'),
+    )
+  if (op === 'platformAI') {
+    await api(op)
+    return show()
+  }
+  if (op === 'stopClassroom') {
+    await api('childClassroom', { enabled: false })
+    show()
+    return settings()
+  }
+  if (op === 'previewPicker') return previewPicker()
+  if (op === 'testTeacher') return testTeacher()
   if (op === 'testCurrent') return testConnection({ useCurrent: true })
   if (op === 'unlinkAI')
     return popup(
@@ -135,6 +203,10 @@ async function handle(action) {
   if (op === 'wholePage') return pageDialog()
   if (op === 'scanSheet') return scanSheet()
   if (op === 'capture') return photoDialog(true)
+  if (op === 'classroom' || op === 'study') {
+    if (state.kid.draft.phase === 'solo') await lessonAction('hint')
+    return dialogue('l.' + state.kid.draft.key, undefined, op)
+  }
   if (op === 'talk') return dialogue(x)
   if (op === 'ask') return ask(x)
   if (op === 'readMath') return readMath(x)
@@ -157,7 +229,10 @@ async function handle(action) {
     const old = new Set(state.kid.sources.map((s) => s.id))
     await api('variant', { source: x })
     show('notebook')
-    return openSource('solve', state.kid.sources.find((s) => !old.has(s.id) && s.info?.parent === x).id)
+    return openSource(
+      'solve',
+      state.kid.sources.find((s) => !old.has(s.id) && s.info?.parent === x).id,
+    )
   }
   if (op === 'similar')
     return startLesson(state.kid.sources.find((s) => s.id === x).topic, 'similar', false, x)
@@ -177,11 +252,12 @@ async function handle(action) {
     return popup(
       'アカウント',
       '<p>' +
-        state.kid.schoolGrade +
-        '年生　ID ' +
-        state.kid.id +
+        (state.nickname ? esc(state.nickname) + '　' : '') +
+        (state.kid.schoolGrade ? state.kid.schoolGrade + '年生　' : '学年未設定　') +
+        (state.kid.hasFamily ? '子ども ID ' + state.kid.id : '体験中') +
         '</p><div class="stack">' +
         btn('choose', '在籍学年を変更', 'soft') +
+        btn('familyLogin', 'こどもログイン', 'link') +
         btn('logout', 'ログアウト', 'link') +
         btn('parent', icon('user') + '保護者の方', 'soft') +
         btn('teacher', icon('book') + '先生の方', 'soft') +
@@ -216,18 +292,6 @@ async function handle(action) {
         '保存',
       ),
     )
-  if (op === 'newKid')
-    return popup(
-      '新しいプロフィール',
-      form(
-        'newKid',
-        '<p>現在のID ' +
-          state.kid.id +
-          ' と暗証番号を控えてください。新しいID用の暗証番号を設定します。</p>' +
-          pinField(),
-        '新規作成',
-      ),
-    )
   if (op === 'leave' || op === 'clear')
     return popup(
       '記録を削除しますか？',
@@ -248,30 +312,47 @@ async function handle(action) {
   }
   if (screenName === 'session') return lessonAction(op, x)
 }
-function dispatch(action) {
-  return guard(() => handle(action))
+function dispatch(action, button) {
+  return guard(() => handle(action, button))
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]')
-  if (b && !b.disabled) dispatch(b.dataset.do)
+  if (b?.dataset.do === 'close' && modal.querySelector('.tutor')) return modal.close()
+  if (b && !b.disabled) dispatch(b.dataset.do, b)
 })
 document.addEventListener('submit', (e) => {
   e.preventDefault()
+  if (e.target.dataset.form === 'coach') return
   const data = new FormData(e.target),
     p = Object.fromEntries(data),
     op = e.target.dataset.form
   guard(async () => {
+    if (op?.startsWith('family')) return familySubmit(op, p)
+    if (op === 'startPreview') return startPreview(p)
+    if (op === 'childClassroom') {
+      await api(op, { ...p, consent: p.consent === 'on', enabled: true })
+      show()
+      return settings()
+    }
     if (op === 'finishChatGPT') {
       await api(op, p)
       show()
       settings()
       return
     }
-    if (op === 'saveConnection' && e.submitter?.value === 'catalog') return loadModels(e.target, p)
     if (op === 'saveConnection' && e.submitter?.value === 'test') return testConnection(p)
     if (op === 'saveConnection' || op === 'chooseGPT') {
       await api(op, p)
       show()
+      if (op === 'chooseGPT') {
+        settings()
+        const saved = document.createElement('small')
+        saved.className = 'savedStatus'
+        saved.setAttribute('role', 'status')
+        saved.textContent = 'モデルを変更しました。'
+        modal.querySelector('[data-form=chooseGPT]')?.append(saved)
+        return
+      }
       return notice('保存しました。AI 利用を許可すると使えます。')
     }
     if (op === 'saveSheet') return saveSheet(e.target)
@@ -306,9 +387,12 @@ document.addEventListener('submit', (e) => {
 })
 async function init() {
   try {
+    const pairing = location.hash.match(/^#pair=(\d{6})$/)
+    if (pairing) history.replaceState(null, '', '/')
     if (location.pathname === '/auth/callback') return await callback()
     await api('state')
     show()
+    if (pairing) childLogin(pairing[1])
   } catch (e) {
     app.innerHTML =
       '<main class="wrap panel">起動できませんでした。サーバーを確認して再読み込みしてください。</main>'

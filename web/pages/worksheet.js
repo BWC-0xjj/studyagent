@@ -1,14 +1,26 @@
 import { lab, bindLab } from '../learning/lab.js'
 import { state, btn, esc, modal, popup, api, show } from '../ui/common.js'
 export function aiSettings(k) {
+  if (state.connections?.classroom && !k.ai.adultOnly)
+    return btn('familyGrant:' + k.id, 'この子の AI 利用設定', 'soft')
   if (!k.ai.provider) return '<p>AIへの接続は未設定です。端末内の計算式チェックを使えます。</p>'
   return (
     '<section class="ai"><b>AIでページを読み取る・質問する</b><p>送信先　' +
     esc(k.ai.provider) +
-    '</p><small>「ページを送信」で写真全体を、「AIに聞く」で問題・答え・途中式・直近の会話を送ります。利用料が発生する場合があります。架空の教材のみ。利用停止後も問題帳は残ります。</small>' +
+    '</p><small>' +
+    (k.ai.adultOnly
+      ? 'この許可は保護者用です。子どもの教室は「接続を管理」で別に設定します。'
+      : '一括許可では教室・質問・写真の読み取りと学習履歴の参照を許可します。個別設定は「家族の管理」から変更できます。') +
+    '「ページを送信」で写真全体を、「AIに聞く」で問題・答え・途中式・直近の会話を送ります。利用料が発生する場合があります。架空の教材のみ。利用停止後も問題帳は残ります。</small>' +
     btn(
       'consentAI:' + (k.ai.enabled ? 'off' : 'on'),
-      k.ai.enabled ? 'AI利用を停止' : '内容を確認してAI利用を許可',
+      k.ai.adultOnly
+        ? k.ai.enabled
+          ? '保護者のAI利用を停止'
+          : '保護者のAI利用を許可'
+        : k.ai.enabled
+          ? 'AI利用を停止'
+          : 'この子の全機能を一括許可',
       'soft',
     ) +
     (!k.camera ? '<p>写真を送るには写真の追加も許可してください。</p>' : '') +
@@ -80,7 +92,13 @@ export async function saveSheet(form) {
     .map((el, index) => {
       const { question, answer, work, hold, keep } = el.elements
       return keep.checked
-        ? { index, question: question.value, answer: answer.value, work: work.value, hold: hold.checked }
+        ? {
+            index,
+            question: question.value,
+            answer: answer.value,
+            work: work.value,
+            hold: hold.checked,
+          }
         : null
     })
     .filter(Boolean)

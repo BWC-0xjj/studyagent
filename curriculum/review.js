@@ -1,5 +1,6 @@
 import { catalog } from './catalog.js'
 const dayMs = 86400000
+const priority = (e) => (e.independ ? 2 : 0) + (e.classroom?.revisit || e.coaching?.revisit ? 0 : 1)
 export function pending(k) {
   return (k.plan?.ids || []).filter((id) => !k.log.some((e) => e.id === id && e.date >= k.plan.date))
 }
@@ -23,13 +24,13 @@ export function reviewQueue(k, now = Date.now()) {
         )
       })
       .filter((e) => now - e.date >= 2 * dayMs && now - e.date <= 7 * dayMs)
-      .sort((a, b) => Number(!!a.independ) - Number(!!b.independ) || a.date - b.date)
+      .sort((a, b) => priority(a) - priority(b) || a.date - b.date)
     for (const last of due.slice(0, fresh.length)) {
       pool.push({
         ...lesson,
         v: fresh.shift(),
         source: last.source || null,
-        rank: last.independ ? 1 : 0,
+        rank: priority(last),
       })
     }
   }

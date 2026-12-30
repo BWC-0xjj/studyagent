@@ -140,7 +140,7 @@ export function notebook() {
     '</div><div class="panel"><h2>写真から、つぎの練習へ</h2><p>１行の式と答えを撮る → 読み取りを確認 → 答え合わせ → 解き方を聞く</p>' +
     (k.camera
       ? btn('capture', '写真を追加する', 'primary') +
-        (k.ai.enabled && !k.ai.adultOnly && !k.ai.textOnly
+        (k.ai.photo && !k.ai.adultOnly && !k.ai.textOnly
           ? btn('wholePage', 'AIで１ページを読み取る', 'deep')
           : '<p>ページ読み取りは保護者の設定で確認できます。</p>')
       : '<p>写真を使うには、保護者の許可が必要です。</p>' + btn('parent', '保護者の設定へ', 'deep')) +

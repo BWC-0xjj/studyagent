@@ -1,0 +1,343 @@
+.openClass {
+  display: flex;
+  margin: 16px auto 8px;
+  padding: 12px 20px;
+  border-radius: 99px;
+  background: #15584e;
+  color: white;
+}
+dialog:has(.studio) {
+  width: min(96vw, 1020px);
+  max-height: 96dvh;
+  background: #f7f9f4;
+  padding: clamp(14px, 2vw, 24px);
+  overscroll-behavior: contain;
+}
+dialog:has(.studio) > .row {
+  margin-bottom: 10px;
+}
+.inClass:has(.studio) .context {
+  background: white;
+  padding: 10px 14px;
+}
+.inClass:has(.studio) .switchClass {
+  position: absolute;
+  top: clamp(14px, 2vw, 24px);
+  right: 78px;
+  margin: 0;
+  padding: 9px 14px;
+}
+.classroom.studio {
+  margin: 12px 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-areas: 'steps steps' 'teacher board' 'test test';
+  gap: 12px;
+}
+.studio nav {
+  grid-area: steps;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio button {
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.studio nav button {
+  font-size: 14px;
+  background: #e3eee8;
+  color: #28594e;
+}
+.studio nav .selected {
+  background: #15584e;
+  color: #fff;
+}
+.studio .teacherTalk {
+  grid-area: teacher;
+  background: white;
+  border: 1px solid #dbe8df;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(14px, 2vw, 22px);
+}
+.studio .teacherTalk > div,
+.studio .teacherTalk small {
+  margin: 0;
+  white-space: normal;
+}
+.studio header,
+.studio footer,
+.studio .transport,
+.studio .responses {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio header svg {
+  width: 44px;
+  height: 44px;
+}
+.studio header span {
+  margin-left: auto;
+  font-weight: 700;
+  color: #467469;
+}
+.studio .script {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.studio .answerNote {
+  border-radius: 14px;
+  background: #e7f7f1;
+  padding: 10px 14px;
+}
+.studio .answerNote small {
+  margin-bottom: 6px;
+}
+.studio .answerNote button {
+  display: flex;
+  padding: 6px 0;
+  color: #05654f;
+}
+.studio .teacherTalk .transport {
+  margin-top: auto;
+}
+.studio .track {
+  height: 5px;
+  background: #edf2ea;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.studio .track i {
+  display: block;
+  background: #008260;
+  width: 0;
+  height: 100%;
+}
+.studio .soundNote:empty,
+.studio .response:empty {
+  display: none;
+}
+.studio .classBoard {
+  grid-area: board;
+  border: 0;
+  background: #e6f3ed;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.studio .frame svg {
+  max-height: 240px;
+}
+.studio .diagram {
+  margin: 0;
+  width: 100%;
+  overflow: auto;
+}
+.studio .control {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  background: white;
+  border-radius: 12px;
+  padding: 4px 12px;
+  margin: 0;
+  color: #28594e;
+  font-size: 14px;
+  font-weight: 700;
+}
+.studio .control input {
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  accent-color: #008260;
+  grid-column: 2;
+  grid-row: 1;
+}
+.studio .control output {
+  grid-column: 3;
+  font-variant-numeric: tabular-nums;
+}
+.chalk {
+  background: #163f39;
+  color: white;
+  padding: 12px 6px;
+  border-radius: 13px;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.chalk span {
+  display: inline-block;
+  padding: 0 2px;
+  border-bottom: 3px solid transparent;
+}
+.chalk .inked {
+  color: #ffe08d;
+  border-color: #f7bd57;
+}
+.chalk b {
+  color: #96f0cb;
+}
+.studio .quickCheck {
+  grid-area: test;
+  border-radius: 18px;
+  padding: 14px 18px;
+  background: white;
+  border: 2px solid #e2e9df;
+}
+.quickCheck.waiting {
+  border-color: #e2b359;
+}
+.quickCheck > b {
+  font-size: 13px;
+  color: #876023;
+}
+.quickCheck h3 {
+  margin: 4px 0 10px;
+  font-size: 18px;
+}
+.responses button {
+  flex: 1;
+  border: 2px solid #b5d5c9;
+  font-size: 18px;
+  background: #f9fcf9;
+}
+.responses button.yes {
+  background: #d8f8e8;
+  border-color: #168462;
+  opacity: 1;
+}
+.responses button.retry {
+  background: #fff2dd;
+  border-color: #da9634;
+}
+.quickCheck .response {
+  margin-top: 10px;
+  font-weight: 700;
+  color: #18584f;
+}
+.quickCheck footer {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.inClass:has(.studio)
+  .chips
+  button:is(
+    [data-do='ask:next'],
+    [data-do='ask:hint'],
+    [data-do='ask:picture'],
+    [data-do='ask:why']
+  ) {
+  display: none;
+}
+@media (max-width: 759px) {
+  .classroom.studio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'steps' 'teacher' 'board' 'test';
+    gap: 8px;
+  }
+  dialog:has(.studio) {
+    padding: 12px;
+    max-width: 100vw;
+  }
+  .inClass:has(.studio) .switchClass {
+    top: 12px;
+    right: 64px;
+    font-size: 12px;
+  }
+  .studio .teacherTalk {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .studio header svg {
+    width: 32px;
+    height: 32px;
+  }
+  .studio .script {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .studio nav button {
+    font-size: 12px;
+    padding: 6px 8px;
+    flex: 1 1 auto;
+  }
+  .studio .classBoard,
+  .studio .quickCheck {
+    padding: 10px;
+  }
+  .studio .responses button {
+    padding: 8px 4px;
+    font-size: 16px;
+  }
+  .studio .control {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .studio .frame svg {
+    max-height: 180px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .chalk span {
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .studio .diagram > * {
+    animation: showWork 0.5s ease-out both;
+  }
+  @keyframes showWork {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+  }
+}
+
+.studio nav button {
+  height: auto;
+  white-space: normal;
+}
+.studio footer {
+  padding: 0;
+  font-size: 15px;
+}
+.studio .voiceStatus {
+  font-size: 13px;
+}
+.studio .answerNote button:hover {
+  text-decoration: underline;
+}
+.studio .questionLink {
+  margin-left: auto;
+  font-size: 14px;
+  color: #076b55;
+}
+.transfer .original,
+.transfer .chips {
+  display: none;
+}
+.studio .autoVoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin: 0;
+}
+.studio .autoVoice input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--green);
+  margin: 0;
+}

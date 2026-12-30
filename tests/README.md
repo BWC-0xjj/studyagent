@@ -29,3 +29,11 @@ node tests/browser.js
 - connections.test.js 校验家庭隔离、登录签名、权限拒绝、流错误、密钥目的地址与 Windows 加密往返。
 - oauth-browser.js 通过 Edge 拦截模拟授权页面，覆盖首次授权设 PIN、免填 ID 重登、关联、测试调用、退出、解绑和 API 模型列表切换。
 - oauth-fixture.js 仅在临时内存子进程模拟签名和网络响应，不能在实际服务加载。
+
+- classroom.test.js 核对全部课堂答案、板书、音频覆盖和权限、重试、判定保留。单独检查练习单的特殊参数。
+- classroom-browser.js 在 Edge 验证三个互动专题与一年级课程的暂停、操作、反馈、续学和总结。
+
+- coach.test.js 验证教师动作、识别回答、受限图元、授权、错题迁移与记录隔离。
+- coach-browser.js 验证对话、动态切换图形、拖动与中断、课堂续接。可设置 TEST_COACH_MIC=1，使用 TEMP 下的 mori-spoken.wav 测试日语识别。
+family.test.js 验证家庭成员、设备、课堂授权、独立记忆和档案迁移。
+family-browser.js 模拟家长与独立儿童浏览器的邀请、登录、授权和窄屏检查。

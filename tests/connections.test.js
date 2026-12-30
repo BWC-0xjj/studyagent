@@ -17,7 +17,7 @@ test('Only a parent can set, replace or delete device credentials. Secrets never
   const pin = '178249'
   await call('saveConnection', config, true)
   await call('listModels', config, true)
-  await call('parent', { pin })
+  const {parent} = await call('registerParent', { pin })
   await call('saveConnection', { ...config, kind: 'custom' }, true)
   const out = await call('saveConnection', config)
   assert.ok(!JSON.stringify(out).includes(config.secret))
@@ -33,7 +33,7 @@ test('Only a parent can set, replace or delete device credentials. Secrets never
   assert.equal(child.connections, undefined)
   await call('disconnectAI', {}, true)
   await call('beginChatGPT', {}, true)
-  await call('parent', { pin })
+  await call('parentLogin', { id:parent.id,pin })
   await call('disconnectAI')
   assert.equal((await call('state')).kid.ai.provider, '')
   const first = await call('beginChatGPT')

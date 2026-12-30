@@ -1,0 +1,398 @@
+.classEntries,
+.live .courseBar,
+.live .controlRow,
+.live .identity,
+.live .actions,
+.live .scrub,
+.live .notes {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.classEntries {
+  justify-content: center;
+  margin: 16px auto 8px;
+}
+.classEntries .openClass {
+  margin: 0;
+}
+.openCoach,
+.live button {
+  border-radius: 14px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.openCoach {
+  background: #13574b;
+  color: white;
+  margin-left: 8px;
+}
+.inClass .openCoach {
+  margin: 8px 0 0;
+}
+.live .gate {
+  color: #106a56;
+  font-size: 13px;
+}
+.live .gate[hidden] {
+  display: none;
+}
+dialog:has(.live) {
+  width: min(1030px, 96vw);
+  padding: 22px;
+  max-height: 96dvh;
+  max-width: 100vw;
+  background: #f5f8f3;
+  overscroll-behavior: contain;
+}
+dialog:has(.live) > .row {
+  margin-bottom: 8px;
+}
+.live .problem {
+  background: white;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  max-height: 15dvh;
+  overflow: auto;
+}
+.live .courseBar {
+  justify-content: space-between;
+  margin: 6px 2px;
+  color: #27635a;
+  font-size: 14px;
+}
+.live .courseBar .mode {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.live .study,
+.live .controlRow button {
+  color: #116453;
+  background: #e5f1e9;
+}
+.live .sceneBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.live .canvas {
+  border-radius: 22px;
+  background: #153f38;
+  color: white;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.live .paper {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  background: #eff8f2;
+  border-radius: 14px;
+  color: var(--ink);
+  min-height: 218px;
+  overflow: auto;
+}
+.live .paper svg {
+  width: 100%;
+  max-height: 265px;
+}
+.live .paper .diagram {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+.live .paper .diagram svg {
+  width: revert;
+}
+.live .writing {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  padding: 20px;
+  text-align: center;
+}
+.live .notes {
+  min-height: 45px;
+}
+.live .notes button {
+  color: #cdf0e0;
+  background: #ffffff0c;
+  border: 1px solid #ffffff38;
+  font-size: 17px;
+}
+.live .notes button.focus {
+  color: #ffdf92;
+  border-color: #ffdf92;
+  background: #ffdf920f;
+}
+.live .scrub {
+  font-size: 14px;
+  padding: 0 4px;
+  flex-wrap: nowrap;
+}
+.live .scrub[hidden] {
+  display: none;
+}
+.live .scrub input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  height: 28px;
+  accent-color: #f6c15a;
+  margin: 0;
+}
+.live .scrub output {
+  min-width: 62px;
+  text-align: right;
+}
+.live .conversation,
+.live .answerArea {
+  border-radius: 20px;
+  background: white;
+  padding: 18px;
+  border: 1px solid #dfebe2;
+}
+.live .conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.live .identity svg {
+  width: 44px;
+  height: 44px;
+}
+.live .identity label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 0 auto;
+  font-size: 14px;
+}
+.live .identity input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #078363;
+}
+.live .said {
+  font-size: 13px;
+  color: #53736e;
+  max-height: 65px;
+  overflow: auto;
+}
+.live .words {
+  line-height: 1.75;
+  font-size: 18px;
+  flex: 1;
+  white-space: pre-wrap;
+}
+.live .controlRow button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.live .prompt {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f4f7f3;
+  color: #486761;
+  font-size: 14px;
+}
+.live .prompt.waiting {
+  background: #fff1d7;
+  color: #71481a;
+  font-size: 18px;
+  font-weight: 700;
+}
+.live .answerArea {
+  margin-top: 12px;
+  padding: 12px 16px;
+}
+.live .actions button,
+.live .mic,
+.live .status button {
+  color: #106a56;
+  background: #eaf6f1;
+}
+.live .mic.listening {
+  color: #9e281f;
+  background: #ffe3d5;
+}
+.live .actions button {
+  font-size: 13px;
+  padding: 6px 11px;
+  min-height: 36px;
+}
+.live form {
+  margin: 10px 0 0;
+}
+.live .status {
+  font-size: 14px;
+  color: #45655f;
+  font-weight: 700;
+}
+.live small {
+  margin-top: 5px;
+  line-height: 1.6;
+  color: #496461;
+}
+.live details {
+  padding: 8px 14px;
+  margin-top: 10px;
+  background: white;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.live summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.live .tokens {
+  width: min(80%, 300px);
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 12px;
+}
+.live .bars {
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+}
+.live .tokens i {
+  aspect-ratio: 1;
+  background: #d9e8e1;
+  border-radius: 3px;
+}
+.live .groups i {
+  border-radius: 100%;
+}
+.live .tokens .filled {
+  background: #008569;
+}
+@media (max-width: 740px) {
+  dialog:has(.live) {
+    padding: 12px;
+  }
+  .live .sceneBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .live .canvas,
+  .live .conversation,
+  .live .answerArea {
+    padding: 10px;
+    border-radius: 16px;
+    gap: 6px;
+  }
+  .live .problem {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .live .courseBar {
+    gap: 3px;
+    margin: 4px 0;
+    font-size: 12px;
+  }
+  .live .study {
+    font-size: 12px;
+    padding: 5px 8px;
+    min-height: 36px;
+  }
+  .live .paper {
+    min-height: 120px;
+  }
+  .live .paper svg {
+    max-height: 160px;
+  }
+  .live .notes button {
+    font-size: 14px;
+    padding: 6px 9px;
+    min-height: 36px;
+  }
+  .live .notes {
+    min-height: 36px;
+  }
+  .live .identity svg {
+    width: 32px;
+    height: 32px;
+  }
+  .live .words,
+  .live .prompt.waiting {
+    font-size: 16px;
+  }
+  .live .actions,
+  .live .controlRow {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    gap: 7px;
+  }
+  .live .actions {
+    grid-template-columns: 1.55fr 1fr 1fr;
+  }
+  .live .controlRow button,
+  .live .actions button {
+    border-radius: 10px;
+    min-height: 40px;
+  }
+  .live .controlRow button {
+    padding: 6px 3px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .live .controlRow button svg {
+    width: 16px;
+  }
+  .live form {
+    margin-top: 6px;
+  }
+  .live .answerArea .deep,
+  .live .mic {
+    min-height: 46px;
+    border-radius: 12px;
+  }
+  .live .actions button {
+    font-size: 12px;
+    padding: 5px 3px;
+  }
+  .live .answerArea {
+    margin-top: 8px;
+  }
+  .live form input {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .live .tokens {
+    max-width: 164px;
+  }
+  .live .prompt {
+    padding: 8px;
+  }
+}
+.live .notes button.focus {
+  background: linear-gradient(90deg, #ffdf922c var(--line, 100%), transparent var(--line, 100%));
+}
+.live .recap:not(:empty) {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 12px;
+  color: #27635a;
+}
+.live .identity > svg {
+  background: #fff5d6;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live.speaking .identity > svg {
+    animation: voicePulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes voicePulse {
+    to {
+      box-shadow: 0 0 0 5px #07836324;
+    }
+  }
+}

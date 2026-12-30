@@ -14,7 +14,8 @@ async function startLesson(id, mode, accept = false, source = null) {
   if (mode === 'review' && !source) source = reviewQueue(k).find((t) => t.id === id)?.source || null
   if (source === 'general') source = null
   if (old && !accept) {
-    if (old.id === id && (old.source || null) === source && old.mode === mode) return show('session')
+    if (old.id === id && (old.source || null) === source && old.mode === mode)
+      return show('session')
     return popup(
       'つづきの もんだいが あるよ',
       '<p>' +
@@ -161,6 +162,19 @@ function renderSession() {
     l.question +
     '</h1>' +
     body +
+    (!final
+      ? '<div class="classEntries">' +
+        btn(
+          'classroom',
+          icon('spark') +
+            (state.kid.ai.classroom
+              ? 'AI先生と対話する'
+              : '森の教室で対話する'),
+          'openClass',
+        ) +
+        btn('study', 'ステップで学ぶ', 'soft') +
+        '</div>'
+      : '') +
     (!solo && d.first != null
       ? btn('talk:l.' + d.key, icon('spark') + '採点について聞く', 'tutorLink')
       : '') +
@@ -261,10 +275,13 @@ async function lessonAction(op, param) {
   if (op === 'reshape' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('.circle path').forEach((el, i) => {
       if (previousPieces[i])
-        el.animate([{ transform: previousPieces[i] }, { transform: getComputedStyle(el).transform }], {
-          duration: 650,
-          easing: 'ease-in-out',
-        })
+        el.animate(
+          [{ transform: previousPieces[i] }, { transform: getComputedStyle(el).transform }],
+          {
+            duration: 650,
+            easing: 'ease-in-out',
+          },
+        )
     })
   }
   if (op === 'move' && from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

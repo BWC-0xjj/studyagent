@@ -10,6 +10,7 @@ test('Every source folder documents its files and all relative Markdown links re
   function verify(dir) {
     const index = readFileSync(join(dir, 'README.md'), 'utf8')
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (dir === root && entry.name === 'references' && entry.isDirectory()) continue
       if (['node_modules', '.git', 'README.md'].includes(entry.name)) continue
       const file = join(dir, entry.name)
       if (dir !== root || !entry.name.startsWith('.env')) {

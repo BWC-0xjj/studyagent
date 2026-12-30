@@ -14,3 +14,4 @@
 - profile.js 是学生与家长共用的七天技能报告。
 
 - connections.js 提供监护人 AI 设置、ChatGPT 连接与恢复登录、模型选择、连接测试和解除操作。
+family.js 家族の管理・子どもログインと招待コード。
